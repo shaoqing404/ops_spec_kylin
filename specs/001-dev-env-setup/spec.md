@@ -5,6 +5,85 @@
 **Status**: Draft
 **Input**: User description: "目标用户：国产发行版（deepin/UOS/Kylin/NeoKylin）上的桌面开发者 核心能力： - 一键识别发行版 & 包管理器 - 安全备份并切换软件源（含 TUNA/USTC/官方镜像，支持回滚） - 安装 Miniconda/Python；配置国内镜像（pip/conda） - 安装 C/C++ 工具链（按 apt/dnf/zypper 自动适配）-常用监控与安全：top/htop、kill、ClamAV例行扫描与更新非目标：系统深度定制/内核编译 验收：见 /speckit.constitution 的Output Conventions 与 Quality Gate(无则提示用户创建。)"
 
+---
+
+## ⚠️ 项目性质说明
+
+**本项目是一个AI编程框架，而非传统软件项目。**
+
+**项目定位**: Project Sentinel (哨兵) 是一个类似spec-kit的AI引导框架，专注于Linux系统运维领域。
+
+**核心特点**:
+- **用户角色**: 国产Linux桌面用户（包括编程小白）
+- **交互方式**: 用户通过Claude Code/Gemini CLI/Cursor等AI编程代理，使用**自然语言**下达运维指令
+- **框架职责**: 指导AI代理安全、幂等地**实时生成和执行**运维脚本、配置文件及小工具（Bash/C/Python）
+- **交付物**:
+  - 框架本身：`.specify/`, `.claude/commands/`, `constitution.md`, `project-guidance.md`等
+  - AI生成的产物：`scripts/*.sh`, 配置文件, 日志, 按需生成的C/Python小工具
+
+**使用场景示例**:
+
+**场景1：系统初始化（一键配置）**
+```
+用户: /ops.init 或 "帮我初始化这台新系统的开发环境"
+
+AI执行流程:
+1. 检测系统 → 识别为 Deepin 23, apt包管理器, x86_64
+2. 权限检查 → 当前非root, 提示: "请用 sudo 重新启动 Claude Code"
+   [用户重启后]
+3. 备份软件源 → configs/backup/2025-10-27_sources.list
+4. 切换镜像源 → 使用TUNA镜像（框架预置或用户指定）
+5. 更新包索引 → apt update
+6. 安装基础工具 → build-essential, git, curl, wget
+7. 安装Miniconda → 配置清华pip/conda镜像
+8. 安装C++工具链 → gcc, g++, cmake, gdb
+9. （可选）时区配置 → Asia/Shanghai (仅WSL/Ubuntu，国产系统跳过)
+10. 生成报告 → logs/init_2025-10-27.log
+
+耗时: 8分钟 | 状态: ✅ 全部完成
+```
+
+**场景2：即时运维命令**
+```
+用户: "帮我安装nginx"
+AI:  apt install nginx -y → 安装完成 → 提供配置路径和启动命令
+
+用户: "把系统时区改成上海"
+AI:  检测系统类型 → WSL环境 → timedatectl set-timezone Asia/Shanghai → 完成
+     （如果是国产系统会提示："该操作在Deepin中需通过图形界面设置"）
+
+用户: "设置HTTP代理为 http://proxy.example.com:8080"
+AI:  生成 /etc/environment 配置 → 备份 → 写入代理 → 提示重新登录生效
+
+用户: "查看CPU信息"
+AI:  lscpu → 格式化输出 → "Intel i7-12700, 12核20线程, x86_64"
+```
+
+**场景3：定制工具生成**
+```
+用户: "写个C程序帮我监控CPU温度，每5秒输出一次"
+AI:  读取框架 → 按安全原则生成C代码 → 使用sensors库
+     → 编译 temp_monitor.c → 测试 → 交付可执行文件
+     → 生成使用说明: "./temp_monitor 或 ./temp_monitor 10 (自定义间隔)"
+```
+
+**场景4：软件源管理**
+```
+用户: "帮我切换到TUNA镜像源"
+AI:  读取框架 → 检查constitution → 调用/ops.mirrors
+     → 备份当前源 → 测试TUNA可用性 → 生成switch_mirrors.sh
+     → 执行切换 → apt update验证 → 报告结果
+
+用户: "刚才的源切换有问题，帮我回滚"
+AI:  读取备份记录 → 恢复 configs/backup/最新备份 → 验证 → 完成
+```
+
+**User Stories解读**: 描述的是**最终用户通过AI对话**完成的运维场景，而非开发者手动编写代码。
+
+**Requirements解读**: 定义AI生成代码时必须遵守的功能约束和质量标准（幂等性、安全性、可回滚等）。
+
+---
+
 ## Clarifications
 
 ### Session 2025-10-27
@@ -17,18 +96,40 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - 一键环境初始化 (Priority: P1)
+### User Story 1 - AI驱动的系统初始化 (Priority: P1) 🎯 MVP
 
-新入职的开发者首次使用国产桌面发行版时，希望能够通过一个简单的命令或界面快速完成开箱即用的开发环境配置，包括系统源优化、基础开发工具安装和国内镜像配置。
+**场景**: 小白用户首次使用国产桌面Linux（如Deepin），在Claude Code中通过自然语言或斜杠命令（`/ops.init`）触发系统初始化，AI自动完成完整的开发环境配置。
 
-**Why this priority**: 这是开发者最基础和迫切的需求，直接影响开发效率和使用体验。一个完整的开发环境是后续所有开发工作的前提。
+**AI执行流程**（用户无需编程知识）:
+1. **系统检测**: 自动识别发行版（deepin/UOS/Kylin等）、包管理器（apt/dnf/zypper）、架构（x86_64/arm64）
+2. **权限验证**: 检查是否具有管理员权限，如不足则指导用户提权（如"请用sudo运行Claude Code"）
+3. **软件源优化**:
+   - 自动备份当前源配置到`configs/backup/`
+   - 根据框架预置的镜像列表或用户指定，切换到国内镜像（TUNA/USTC）
+   - 测试镜像可用性，失败则尝试备选镜像
+4. **开发工具安装**:
+   - 更新包索引（apt update/dnf check-update）
+   - 安装基础工具（build-essential/Development Tools, git, curl, wget）
+   - 安装并配置Miniconda，设置清华pip/conda镜像
+   - 安装C++工具链（gcc, g++, cmake, gdb）
+5. **可选配置**（根据系统类型）:
+   - WSL/Ubuntu: 修改时区、配置代理、驱动识别
+   - 国产系统: 跳过图形界面相关配置，仅命令行操作
+6. **验证与报告**:
+   - 验证所有工具安装成功（conda -V, gcc --version等）
+   - 生成详细初始化报告（logs/init_YYYY-MM-DD.log）
+   - 提供后续建议（如"现在可以运行 /ops.conda --action=check 验证Python环境"）
 
-**Independent Test**: 可以通过在一个干净的国产桌面发行版系统上运行配置工具，验证是否能在10分钟内完成完整的环境配置，包括软件源切换、Python环境和C/C++工具链的安装。
+**Why this priority**: 这是AI框架的核心价值体现，让编程小白也能通过对话快速搭建专业开发环境。
+
+**Independent Test**: 在干净的国产桌面发行版虚拟机中，通过Claude Code对话触发初始化，验证10分钟内完成且所有工具可用。
 
 **Acceptance Scenarios**:
 
-1. **Given** 开发者拥有一台全新的国产桌面发行版系统，**When** 运行环境配置工具，**Then** 系统自动识别发行版类型并完成完整开发环境配置
-2. **Given** 系统配置过程中出现网络中断，**When** 连接恢复后重新运行工具，**Then** 工具能继续未完成的配置步骤
+1. **Given** 用户在Deepin 23全新系统中启动Claude Code，**When** 用户说"帮我初始化开发环境"或运行`/ops.init`，**Then** AI自动完成10步初始化流程并生成验证报告
+2. **Given** 初始化过程中网络中断，**When** 用户恢复网络后重新触发`/ops.init`，**Then** AI检测已完成的步骤，继续未完成的配置（幂等性）
+3. **Given** 用户权限不足，**When** AI检测到需要root权限，**Then** 给出明确提示并暂停，等待用户提权后继续
+4. **Given** TUNA镜像不可用，**When** AI测试镜像超时，**Then** 自动切换到USTC备选镜像并通知用户
 
 ---
 
@@ -90,6 +191,39 @@
 1. **Given** 系统缺少常用监控工具，**When** 选择安装开发工具包，**Then** top/htop/kill等工具在3分钟内安装完成
 2. **Given** 系统安全防护不足，**When** 选择安装安全工具，**Then** ClamAV等安全工具安装完成并能正常进行病毒扫描
 
+---
+
+### User Story 6 - AI驱动的即时运维命令 (Priority: P2)
+
+**场景**: 用户需要执行日常运维操作时，通过自然语言与AI对话，无需记忆复杂的Linux命令，AI自动生成并执行对应的bash命令。
+
+**典型对话场景**:
+- **软件安装**: "帮我安装nginx" → AI执行 `apt install nginx -y` → 提供配置文件路径和systemctl命令
+- **系统配置**: "把时区改成上海" → AI检测系统类型 → 执行timedatectl或提示图形界面操作（国产系统）
+- **代理设置**: "设置HTTP代理为proxy.example.com:8080" → AI生成/etc/environment配置 → 备份并写入 → 提示生效方式
+- **信息查询**: "查看CPU信息" / "磁盘空间还有多少" → AI执行lscpu/df命令 → 格式化输出人类可读结果
+- **进程管理**: "杀掉占用8080端口的进程" → AI查找进程 → 显示详情 → 确认后执行kill
+- **网络诊断**: "测试到baidu.com的网络" → AI执行ping/curl → 分析结果并给出建议
+
+**AI执行原则**:
+1. **危险操作二次确认**: 删除文件、kill进程、修改系统配置前展示预览并等待用户确认
+2. **自动备份**: 修改配置文件前自动备份到configs/backup/
+3. **环境感知**: 根据发行版类型和权限自动调整命令（如WSL vs 国产系统的时区设置差异）
+4. **错误友好**: 命令失败时给出中文解释和解决建议，而非直接显示英文错误信息
+
+**Why this priority**: 这是AI框架的差异化价值，让小白用户也能通过自然语言完成专业运维操作，无需学习Linux命令。
+
+**Independent Test**: 在已配置系统中，通过自然语言执行10个常见运维操作（安装、配置、查询、诊断），验证命令正确性和结果可读性。
+
+**Acceptance Scenarios**:
+
+1. **Given** 用户需要安装软件，**When** 用户说"帮我安装docker"，**Then** AI检测包管理器 → 执行安装 → 验证版本 → 提供后续使用建议
+2. **Given** 用户需要修改系统配置，**When** 用户说"设置DNS为8.8.8.8"，**Then** AI备份/etc/resolv.conf → 写入配置 → 测试DNS解析 → 确认生效
+3. **Given** 用户请求危险操作，**When** 用户说"删除/var/log下所有日志"，**Then** AI显示将删除的文件列表 → 等待"yes"确认 → 执行并记录日志
+4. **Given** 用户在国产系统中请求图形化操作，**When** 用户说"修改显示器分辨率"，**Then** AI提示"该操作需通过Deepin控制中心->显示设置完成" → 提供图形界面路径
+
+---
+
 ### Edge Cases
 
 - 当网络连接不稳定时，如何确保配置过程的可靠性和数据完整性？
@@ -118,12 +252,45 @@
 - **FR-015**: 系统 MUST 使用本地JSON配置文件存储用户配置和系统状态信息，支持配置的导入导出功能
 - **FR-016**: 系统 MUST 在配置失败时提供详细的错误日志和手动修复指导，不自动执行回滚操作
 
+### Implementation Notes
+
+- 包管理器抽象层脚本（`scripts/package_manager.sh`）在被其他脚本以 `source` 方式引用时，必须保持无副作用：默认不解析外部传入的命令行参数，也不立即执行包管理动作，只暴露函数供调用。
+- 该抽象层需要在非特权环境下提供安全降级机制：对于需要管理员权限的操作，报错应通过返回码和日志完成，避免直接 `exit` 终止调用者，以便测试和干运行模式能够继续执行。
+- JSON 报告生成需保证输出是严格有效的 JSON，即使底层包管理器信息不可用也要返回 `"unknown"` 等安全占位值，并确保日志中的 ANSI 控制字符不会混入最终数据。
+
 ### Key Entities
 
 - **开发环境配置**: 代表完整的开发环境状态，包含软件源配置、开发工具安装状态、环境变量设置等属性
+  - `id` (string): 配置唯一标识
+  - `version` (string): 配置版本号
+  - `mirrorConfig` (object): 镜像源配置对象
+  - `toolsInstalled` (array): 已安装工具列表
+  - `condaPath` (string): Miniconda安装路径
+  - `lastUpdated` (timestamp): 最后更新时间
+
 - **系统信息**: 代表目标系统的特征信息，包括发行版类型、版本号、包管理器类型、硬件配置等
+  - `osType` (string): 操作系统类型 (deepin/UOS/Kylin/NeoKylin/Ubuntu/RHEL等)
+  - `osVersion` (string): 操作系统版本
+  - `packageManager` (string): 包管理器类型 (apt/dnf/zypper)
+  - `arch` (string): 系统架构 (x86_64/arm64)
+  - `diskSpace` (number): 可用磁盘空间(GB)
+  - `networkStatus` (boolean): 网络连接状态
+
 - **镜像源配置**: 代表不同镜像源的配置信息，包含源地址、可用性状态、更新时间等属性
+  - `sourceType` (string): 源类型 (tuna/ustc/offical)
+  - `baseUrl` (string): 基础URL地址
+  - `isEnabled` (boolean): 是否启用
+  - `lastTested` (timestamp): 最后测试时间
+  - `responseTime` (number): 响应时间(ms)
+  - `backupPath` (string): 备份文件路径
+
 - **安装包清单**: 代表需要安装的软件包列表，包含包名、依赖关系、安装状态等信息
+  - `packageName` (string): 软件包名称
+  - `version` (string): 软件包版本
+  - `priority` (number): 安装优先级 (1-5)
+  - `dependencies` (array): 依赖包列表
+  - `installStatus` (string): 安装状态 (pending/installed/failed)
+  - `installTime` (number): 安装耗时(秒)
 
 ## Success Criteria *(mandatory)*
 

@@ -1,37 +1,101 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: 国产桌面开发者发行版一键开发环境配置工具
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Branch**: `001-dev-env-setup` | **Date**: 2025-10-27 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/001-dev-env-setup/spec.md`
 
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
+---
 
-## Summary
+## ⚠️ 框架性质说明
 
-[Extract from feature spec: primary requirement + technical approach from research]
+**本文档是AI引导框架的技术设计，而非传统软件的实现计划。**
+
+**框架定位**:
+- 本项目实现一个**AI引导框架**（Project Sentinel），类似spec-kit但面向系统运维领域
+- 目标是指导Claude Code等AI代理为最终用户生成安全、幂等的运维解决方案
+- 用户通过自然语言对话，AI根据本框架实时生成并执行代码
+
+**技术分层**:
+```
+┌─────────────────────────────────────┐
+│ 框架层（本项目核心交付物）            │
+│ - Markdown模板 (.specify/templates/) │
+│ - Slash commands (.claude/commands/) │
+│ - 项目宪法 (constitution.md)         │
+│ - AI指导文档 (project-guidance.md)   │
+│ - JSON规范 (data-model.md)          │
+└─────────────────────────────────────┘
+         ↓ AI读取并遵循
+┌─────────────────────────────────────┐
+│ 产物层（AI实时生成）                 │
+│ - Bash脚本 (scripts/*.sh)           │
+│ - C/Python小工具 (按需生成)          │
+│ - 配置文件、日志                     │
+└─────────────────────────────────────┘
+```
+
+**本文档内容**: 定义框架指导AI生成代码时的技术约束、架构原则和质量标准。
+
+---
 
 ## Technical Context
 
-**Language/Version**: Bash 5.0+ (POSIX兼容)
-**Primary Dependencies**: 系统包管理器（apt/dnf/zypper）、curl、wget、gpg
-**Storage**: 本地文件系统（JSON配置文件、日志文件）
-**Testing**: shellcheck静态分析、bats-core单元测试
-**Target Platform**: Linux桌面发行版（deepin/UOS/Kylin/NeoKylin + Debian/Ubuntu + RHEL/CentOS/Alma/Rocky）
-**Project Type**: 系统运维自动化脚本工具
-**Performance Goals**: 配置操作在10分钟内完成，网络操作超时3秒
-**Constraints**: 最小权限原则，离线环境兼容，GPG签名验证
-**Scale/Scope**: 单机开发环境配置工具，支持多种发行版和架构
+**框架层技术栈**:
+- **模板语言**: Markdown (spec-kit compatible)
+- **配置格式**: JSON (用于数据模型定义和系统状态)
+- **命令接口**: Bash slash commands (.claude/commands/ops.*.md)
+- **约束文档**: Markdown constitution + project guidance
+
+**AI生成产物的技术栈**:
+- **Language/Version**: Bash 5.0+ (POSIX兼容)
+- **Primary Dependencies**: 系统包管理器（apt/dnf/zypper）、curl、wget、gpg
+- **Storage**: 本地文件系统（JSON配置文件、日志文件）
+- **Testing**: shellcheck静态分析、bats-core单元测试
+- **Target Platform**: Linux桌面发行版（deepin/UOS/Kylin/NeoKylin + Debian/Ubuntu + RHEL/CentOS/Alma/Rocky）
+
+**Performance Goals**:
+- 系统初始化（/ops.init）在10分钟内完成
+- 单个运维命令（如安装软件）在3分钟内完成
+- 网络操作超时设置为3秒
+- 镜像源测试超时2秒，自动降级
+
+**Constraints**:
+- AI生成的代码必须遵循constitution中的安全原则
+- 最小权限原则，所有系统级操作需管理员权限验证
+- 离线环境兼容，提供本地缓存降级方案
+- GPG签名验证，不信任未验证的软件源
+
+**Scale/Scope**: 单机运维框架，支持多种发行版和架构，面向桌面用户（含小白）
+
+---
 
 ## Summary
 
-基于国产桌面开发者发行版的一键开发环境配置需求，本项目将实现一个纯命令行工具，提供以下核心功能：
+基于国产桌面开发者的运维需求，本项目实现一个**AI驱动的运维框架**（Project Sentinel），通过Claude Code等AI编程代理，让用户用自然语言完成专业运维操作。
 
-- **发行版智能识别**: 基于/etc/os-release标准自动识别deepin/UOS/Kylin/NeoKylin等发行版
-- **安全源管理**: 支持TUNA/USTC等国内镜像切换，具备自动备份和回滚机制
-- **Python环境配置**: 自动安装Miniconda并配置国内pip/conda镜像
-- **C/C++工具链适配**: 根据apt/dnf/zypper自动安装完整开发工具
-- **开发工具集成**: 提供top/htop/kill/ClamAV等常用工具的一键安装
+**框架核心能力**:
+- **发行版智能识别**: AI根据/etc/os-release自动识别deepin/UOS/Kylin/NeoKylin等发行版
+- **安全源管理**: AI生成源切换脚本，支持TUNA/USTC等国内镜像，具备自动备份和回滚
+- **Python环境配置**: AI自动安装Miniconda并配置国内pip/conda镜像
+- **C/C++工具链适配**: AI根据apt/dnf/zypper自动安装完整开发工具
+- **即时运维命令**: AI理解自然语言（如"帮我安装nginx"），实时生成并执行bash命令
+- **定制工具生成**: AI按需生成C/Python小工具（如CPU监控器）
 
-技术实现采用Bash 5.0+脚本，确保POSIX兼容性和跨发行版支持，遵循Project Sentinel宪法的幂等性、安全性、可观测性等原则。
+**AI行为约束**: 遵循Project Sentinel宪法的幂等性、安全性、可观测性等原则，确保生成代码的质量和安全性。
+
+---
+
+## Progress Status
+
+- Phase 1 · Setup — Completed (2025-10-28) ✅
+- Phase 2 · Foundational — Completed (2025-10-28) ✅
+- Phase 3 · User Story 1 — Not started
+- Phase 4 · User Story 2 — Not started
+- Phase 5 · User Story 3 — Not started
+- Phase 6 · User Story 4 — Not started
+- Phase 7 · User Story 5 — Not started
+- Phase 8 · Polish & Cross-Cutting — Not started
+
+---
 
 ## Constitution Check
 

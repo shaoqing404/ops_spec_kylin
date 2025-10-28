@@ -1,0 +1,89 @@
+# Project Sentinel - .gitignore
+# 忽略不必要的文件和目录
+
+# 日志文件
+logs/
+*.log
+*.log.*
+
+# 临时文件
+*.tmp
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE 和编辑器文件
+.vscode/
+.idea/
+*.sublime-*
+*.atom/*
+
+# 包管理器
+node_modules/
+vendor/
+
+# 测试和构建产物
+test-results/
+coverage/
+*.test
+*.out
+
+# 配置文件备份
+configs/backup/
+configs/offline/
+
+# 环境文件
+.env
+.env.local
+.env.*.local
+
+# 下载的软件包
+downloads/
+packages/
+
+# 操作系统生成的文件
+desktop.ini
+$RECYCLE.BIN/
+
+# 其他临时文件
+tmp/
+temp/
+
+# 大文件
+*.iso
+*.img
+*.backup
+
+# 安全相关
+*.pem
+*.key
+*.crt
+*.cert
+
+# clang-format 缓存
+.clang-format.cache
+
+# 根据技术栈添加的特定模式
+# shell 脚本相关
+*.sh.bak
+*.bash_history
+
+# Python 相关（如果有）
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# JSON 配置文件的临时备份
+*.json.bak
+*.json.tmp
