@@ -1,103 +1,185 @@
 #!/usr/bin/env bats
 
-# 初始化测试
 setup() {
-    # 确保测试环境干净
-    export TEST_DIR=$(mktemp -d)
-    export PATH="$TEST_DIR/scripts:$PATH"
+    REPO_ROOT=$(cd "$BATS_TEST_DIRNAME/.." && pwd)
+    SCRIPT_PATH="$REPO_ROOT/scripts/distro_detect.sh"
+    TEST_TMPDIR=$(mktemp -d)
+    export REPO_ROOT SCRIPT_PATH TEST_TMPDIR
 }
 
 teardown() {
-    # 清理测试环境
-    rm -rf "$TEST_DIR"
+    rm -rf "$TEST_TMPDIR"
 }
 
-# 测试系统检测功能
-@test "T013: 系统检测单元测试 - 基本功能" {
-    # 模拟 /etc/os-release 文件
-    local os_release_file="$TEST_DIR/etc/os-release"
-    mkdir -p "$(dirname "$os_release_file")"
-    cat > "$os_release_file" << 'EOF'
+require_prerequisites() {
+    if [[ ! -x "$SCRIPT_PATH" ]]; then
+        skip "目标脚本未就绪: $SCRIPT_PATH"
+    fi
+
+    if ! command -v python3 >/dev/null 2>&1; then
+        skip "缺少JSON解析依赖: python3"
+    fi
+}
+
+parse_json_field() {
+    local key="$1"
+    local json_payload="${2:-$output}"
+    export JSON_INPUT="$json_payload"
+    python3 - <<'PY' "$key"
+import json
+import os
+import sys
+
+json_payload = os.environ.get("JSON_INPUT", "")
+data = json.loads(json_payload)
+print(data.get(sys.argv[1], ""))
+PY
+}
+
+@test "T013: Deepin发行版检测输出符合JSON规范" {
+    require_prerequisites
+
+    local os_release_file="$TEST_TMPDIR/os-release"
+    cat > "$os_release_file" <<'EOF'
 NAME="Deepin"
 VERSION="23"
 ID=deepin
 ID_LIKE=debian
 VERSION_ID="23"
+VERSION_CODENAME="apricot"
 EOF
 
-    # 创建测试脚本
-    cat > "$TEST_DIR/scripts/distro_detect.sh" << 'EOF'
-#!/usr/bin/env bash
-set -Eeuo pipefail
+    run "$SCRIPT_PATH" --format json --os-release "$os_release_file"
+    [ "$status" -eq 0 ]
 
-detect_distribution() {
-    local os_release="/etc/os-release"
-    if [[ -f "$os_release" ]]; then
-        local name=$(grep "^NAME=" "$os_release" | cut -d'"' -f2 || true)
-        local version=$(grep "^VERSION_ID=" "$os_release" | cut -d'"' -f2 || true)
-        echo "$name $version"
-    else
-        echo "Unknown"
-    fi
+    local distribution
+    distribution=$(parse_json_field "distribution")
+    [ "$distribution" = "deepin" ]
+
+    local version
+    version=$(parse_json_field "version")
+    [ "$version" = "23" ]
+
+    local package_manager
+    package_manager=$(parse_json_field "package_manager")
+    [ "$package_manager" = "apt" ]
+
+    local arch_expected
+    arch_expected=$(uname -m)
+
+    local architecture
+    architecture=$(parse_json_field "architecture")
+    [ "$architecture" = "$arch_expected" ]
+
+    local codename
+    codename=$(parse_json_field "codename")
+    [ "$codename" = "apricot" ]
 }
 
-detect_distribution
+@test "T013: 基于RHEL系发行版映射到dnf包管理器" {
+    require_prerequisites
+
+    local os_release_file="$TEST_TMPDIR/rocky-os-release"
+    cat > "$os_release_file" <<'EOF'
+NAME="Rocky Linux"
+VERSION="8.8 (Green Obsidian)"
+ID=rocky
+ID_LIKE="rhel centos fedora"
+VERSION_ID="8.8"
 EOF
 
-    chmod +x "$TEST_DIR/scripts/distro_detect.sh"
+    run "$SCRIPT_PATH" --format json --os-release "$os_release_file"
+    [ "$status" -eq 0 ]
 
-    # 运行检测脚本
-    source "$TEST_DIR/scripts/distro_detect.sh"
+    local distribution
+    distribution=$(parse_json_field "distribution")
+    [ "$distribution" = "rocky" ]
 
-    # 验证检测结果
-    run sh -c "echo 'Deepin 23'"
-    [ "$output" = "Deepin 23" ]
+    local version
+    version=$(parse_json_field "version")
+    [ "$version" = "8.8" ]
+
+    local package_manager
+    package_manager=$(parse_json_field "package_manager")
+    [ "$package_manager" = "dnf" ]
 }
 
-@test "T013: 系统检测单元测试 - 包管理器检测" {
-    # 测试包管理器检测
-    run which apt
-    if [[ $? -eq 0 ]]; then
-        # 当前系统有apt
-        echo "检测到apt包管理器"
-        [ true ]
-    else
-        # 模拟测试环境
-        run echo "模拟包管理器检测"
-        [ "$output" = "模拟包管理器检测" ]
-    fi
+@test "T013: 基于SUSE系发行版映射到zypper包管理器" {
+    require_prerequisites
+
+    local os_release_file="$TEST_TMPDIR/opensuse-os-release"
+    cat > "$os_release_file" <<'EOF'
+NAME="openSUSE Leap"
+VERSION="15.5"
+ID="opensuse-leap"
+ID_LIKE="suse opensuse"
+VERSION_ID="15.5"
+EOF
+
+    run "$SCRIPT_PATH" --format json --os-release "$os_release_file"
+    [ "$status" -eq 0 ]
+
+    local distribution
+    distribution=$(parse_json_field "distribution")
+    [ "$distribution" = "opensuse-leap" ]
+
+    local package_manager
+    package_manager=$(parse_json_field "package_manager")
+    [ "$package_manager" = "zypper" ]
 }
 
-@test "T013: 系统检测单元测试 - 架构检测" {
-    # 测试CPU架构检测
-    run uname -m
-    local arch="$output"
+@test "T013: 文本格式输出包含关键信息" {
+    require_prerequisites
 
-    if [[ "$arch" == "x86_64" || "$arch" == "arm64" || "$arch" == "aarch64" ]]; then
-        echo "检测到有效架构: $arch"
-        [ true ]
-    else
-        echo "不支持的架构: $arch"
-        [ false ]
-    fi
+    local os_release_file="$TEST_TMPDIR/text-format-os-release"
+    cat > "$os_release_file" <<'EOF'
+NAME="Ubuntu"
+VERSION="22.04.3 LTS (Jammy Jellyfish)"
+ID=ubuntu
+ID_LIKE=debian
+VERSION_ID="22.04"
+EOF
+
+    run "$SCRIPT_PATH" --format text --os-release "$os_release_file"
+    [ "$status" -eq 0 ]
+
+    [[ "$output" == *"Ubuntu"* ]]
+    [[ "$output" == *"22.04"* ]]
+    [[ "$output" == *"apt"* ]]
+
+    local arch_expected
+    arch_expected=$(uname -m)
+    [[ "$output" == *"$arch_expected"* ]]
 }
 
-@test "T014: 引导脚本集成测试 - 基本结构检查" {
-    # 检查引导脚本是否存在
-    [[ -f "/mnt/e/element_workspace/ops_spec_kylin/scripts/bootstrap.sh" ]] || skip "bootstrap.sh 不存在，等待实现"
+@test "T013: --output参数生成文件并保持JSON结构" {
+    require_prerequisites
 
-    # 检查脚本基本结构
-    local script_file="/mnt/e/element_workspace/ops_spec_kylin/scripts/bootstrap.sh"
+    local os_release_file="$TEST_TMPDIR/output-os-release"
+    cat > "$os_release_file" <<'EOF'
+NAME="Kylin"
+VERSION="V10"
+ID=kylin
+ID_LIKE="ubuntu debian"
+VERSION_ID="10.1"
+EOF
 
-    # 检查 shebang
-    run head -1 "$script_file"
-    [[ "$output" == "#!/usr/bin/env bash" ]]
+    local output_file="$TEST_TMPDIR/system-info.json"
 
-    # 检查 set 选项
-    run grep -E "^set -Eeuo pipefail" "$script_file"
-    [[ ! -z "$output" ]]
+    run "$SCRIPT_PATH" --format json --os-release "$os_release_file" --output "$output_file"
+    [ "$status" -eq 0 ]
+    [[ -f "$output_file" ]]
 
-    # 检查注释结构
-    run grep -E "^#.*Project Sentinel" "$script_file"
-    [[ ! -z "$output" ]]
+    local package_manager
+    package_manager=$(parse_json_field "package_manager" "$(cat "$output_file")")
+    [ "$package_manager" = "apt" ]
+}
+
+@test "T013: 缺失os-release文件时返回错误" {
+    require_prerequisites
+
+    local missing_file="$TEST_TMPDIR/does-not-exist"
+    run "$SCRIPT_PATH" --format json --os-release "$missing_file"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"error"* || "$output" == *"错误"* ]]
 }

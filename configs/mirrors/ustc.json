@@ -1,0 +1,86 @@
+{
+  "mirror": {
+    "name": "ustc",
+    "description": "中国科学技术大学开源软件镜像站",
+    "url": "https://mirrors.ustc.edu.cn",
+    "location": "中国安徽合肥",
+    "bandwidth": "10Gbps",
+    "status_page": "https://mirrors.ustc.edu.cn/status/",
+    "last_updated": "2025-01-01"
+  },
+  "supported_distributions": [
+    {
+      "name": "ubuntu",
+      "versions": ["focal", "jammy", "kinetic", "lunar"],
+      "architectures": ["x86_64", "arm64"],
+      "repositories": {
+        "main": "ubuntu/",
+        "updates": "ubuntu/",
+        "security": "ubuntu/",
+        "backports": "ubuntu/"
+      }
+    },
+    {
+      "name": "debian",
+      "versions": ["bookworm", "bullseye", "buster"],
+      "architectures": ["x86_64", "arm64", "armhf"],
+      "repositories": {
+        "main": "debian/",
+        "updates": "debian/",
+        "security": "debian-security/"
+      }
+    },
+    {
+      "name": "centos",
+      "versions": ["stream-9", "stream-8"],
+      "architectures": ["x86_64"],
+      "repositories": {
+        "baseos": "centos/",
+        "appstream": "centos/"
+      }
+    },
+    {
+      "name": "fedora",
+      "versions": ["38", "37", "36"],
+      "architectures": ["x86_64"],
+      "repositories": {
+        "everything": "fedora/",
+        "updates": "fedora/"
+      }
+    },
+    {
+      "name": "archlinux",
+      "versions": ["current"],
+      "architectures": ["x86_64"],
+      "repositories": {
+        "core": "archlinux/",
+        "extra": "archlinux/",
+        "community": "archlinux/"
+      }
+    }
+  ],
+  "services": {
+    "rsync": {
+      "enabled": true,
+      "port": 873,
+      "module": "ustc"
+    },
+    "http": {
+      "enabled": true,
+      "ports": [80, 443]
+    },
+    "ftp": {
+      "enabled": false
+    }
+  },
+  "performance": {
+    "avg_response_time_ms": 150,
+    "availability_24h": "99.8%",
+    "last_tested": "2025-01-15"
+  },
+  "contact": {
+    "email": "mirrors@ustc.edu.cn",
+    "website": "https://mirrors.ustc.edu.cn"
+  },
+  "license": "镜像服务遵循各发行版的官方许可协议"
+}

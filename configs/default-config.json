@@ -1,0 +1,139 @@
+{
+  "project_info": {
+    "name": "Project Sentinel",
+    "description": "国产桌面开发者发行版一键开发环境配置工具",
+    "version": "1.0.0",
+    "supported_distributions": [
+      "deepin",
+      "ubuntu",
+      "debian",
+      "centos",
+      "rocky",
+      "alma",
+      "opensuse",
+      "suse"
+    ],
+    "supported_architectures": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+
+  "bootstrap": {
+    "default_mode": "safe",
+    "enable_offline_detection": true,
+    "enable_network_test": true,
+    "require_user_confirmation": true,
+    "log_level": "info",
+    "backup_before_changes": true,
+    "gpg_verification": true
+  },
+
+  "mirrors": {
+    "default_provider": "tuna",
+    "fallback_provider": "ustc",
+    "test_timeout": 3,
+    "retry_attempts": 3,
+    "preferred_countries": ["CN", "US", "DE"]
+  },
+
+  "conda": {
+    "install_if_missing": true,
+    "default_mirror": "tuna",
+    "miniconda_url": "https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-latest-Linux-x86_64.sh",
+    "environment_file": "~/.bashrc",
+    "pip_mirror": "https://pypi.tuna.tsinghua.edu.cn/simple",
+    "conda_mirror": "https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main"
+  },
+
+  "toolchain": {
+    "install_if_missing": true,
+    "enable_auto_detect": true,
+    "minimum_version": {
+      "gcc": "7.0",
+      "gdb": "8.0",
+      "cmake": "3.10",
+      "make": "4.0"
+    },
+    "package_sets": {
+      "essential": [
+        "build-essential",
+        "gcc",
+        "g++",
+        "gdb",
+        "make",
+        "cmake",
+        "ninja-build"
+      ],
+      "recommended": [
+        "valgrind",
+        "strace",
+        "ltrace",
+        "htop",
+        "tmux"
+      ]
+    }
+  },
+
+  "monitoring": {
+    "install_tools": true,
+    "default_tools": [
+      "htop",
+      "iotop",
+      "nethogs",
+      "glances"
+    ],
+    "enable_startup_check": true,
+    "log_to_file": true
+  },
+
+  "security": {
+    "install_tools": true,
+    "default_tools": [
+      "clamav",
+      "fail2ban",
+      "ufw"
+    ],
+    "enable_auto_scan": false,
+    "scan_schedule": "weekly"
+  },
+
+  "logging": {
+    "log_directory": "./logs",
+    "max_log_size": "100MB",
+    "log_retention_days": 30,
+    "enable_json_logs": false,
+    "enable_color_output": true
+  },
+
+  "backup": {
+    "backup_directory": "./configs/backup",
+    "default_retention_days": 30,
+    "auto_backup_before_changes": true,
+    "compression_enabled": true,
+    "compression_method": "gzip"
+  },
+
+  "gpg": {
+    "enable_verification": true,
+    "keyserver": "hkps://keys.openpgp.org",
+    "trusted_key_dir": "./configs/trusted_keys",
+    "auto_import_keys": true,
+    "strict_mode": false
+  },
+
+  "network": {
+    "test_connectivity": true,
+    "test_host": "8.8.8.8",
+    "timeout": 5,
+    "retry_attempts": 3
+  },
+
+  "ui": {
+    "show_progress": true,
+    "show_estimated_time": true,
+    "enable_interactive_mode": true,
+    "default_language": "zh-CN",
+    "show_help_text": true
+  }
+}

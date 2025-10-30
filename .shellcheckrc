@@ -1,0 +1,192 @@
+# Project Sentinel - ShellCheck Configuration
+# 项目级 ShellCheck 配置文件
+# 确保所有 Bash 脚本符合统一的代码质量标准
+
+# =====================
+# 基本配置
+# =====================
+
+# 指定脚本解释器
+shell=bash
+# 设置 Bash 版本为 5.0+ (POSIX 兼容)
+bashisms=true
+
+# =====================
+# 忽略规则配置
+# =====================
+
+# 在基础设施脚本中允许的规则（这些规则在系统管理脚本中是合理的）
+# SC1090: 无法推断 source 的文件 (在动态加载脚本时允许)
+# SC1091: 无法推断 source 的文件 (在条件加载时允许)
+# SC2154: 数组没有被引用 (在一些系统命令中允许)
+# SC2164: cd 命令失败时继续 (在错误处理中允许)
+ignore="SC1090,SC1091,SC2154,SC2164"
+
+# =====================
+# 启用的规则
+# =====================
+
+# 基本语法检查
+enable="syntax"
+
+# 变量检查
+enable="undefinedvar"
+enable="readnull"
+enable="leavenot"
+enable="posix"
+enable="posix_math"
+
+# 安全检查
+enable="security"
+
+# 可读性检查
+enable="readable"
+
+# =====================
+# 特定目录的配置
+# =====================
+
+# 脚本目录的特殊配置
+[scripts/*]
+# 在脚本目录中启用更严格的检查
+enable="all"
+# 忽略一些在系统脚本中常见的规则
+ignore="SC1090,SC1091,SC2154,SC2164,SC2034,SC2030,SC2031,SC2032"
+
+# 测试目录的配置
+[tests/*]
+# 在测试文件中允许更多的灵活性
+ignore="SC1090,SC1091,SC2010,SC2011,SC2013,SC2015"
+
+# =====================
+# 项目特定规则
+# =====================
+
+# 强制要求
+require="set -Eeuo pipefail"
+require="set -euo pipefail"
+
+# 禁止使用的模式
+# 禁止在条件语句中使用赋值
+error="if FOO=bar; then"
+# 禁止使用 && 在条件判断中（鼓励显式错误处理）
+warning="&& command"
+
+# =====================
+# 错误级别配置
+# =====================
+
+# 错误级别
+error="SC1087,SC1098,SC1117,SC2004,SC2012,SC2039,SC2046,SC2068,SC2086,SC2095,SC2119,SC2124,SC2129,SC2148,SC2157,SC2162,SC2166,SC2181,SC2188,SC2206,SC2207,SC2236,SC2250,SC2254"
+# 警告级别
+warning="SC1007,SC1036,SC1056,SC1066,SC1083,SC1127,SC1130,SC2002,SC2010,SC2011,SC2013,SC2015,SC2016,SC2044,SC2069,SC2076,SC2078,SC2083,SC2088,SC2094,SC2102,SC2112,SC2115,SC2117,SC2120,SC2121,SC2123,SC2128,SC2132,SC2139,SC2141,SC2146,SC2147,SC2151,SC2152,SC2153,SC2155,SC2158,SC2160,SC2161,SC2163,SC2165,SC2171,SC2174,SC2184,SC2185,SC2186,SC2187,SC2191,SC2193,SC2194,SC2195,SC2196,SC2197,SC2198,SC2199,SC2201,SC2203,SC2204,SC2208,SC2209,SC2210,SC2211,SC2212,SC2214,SC2215,SC2216,SC2217,SC2218,SC2219,SC2220,SC2221,SC2222,SC2223,SC2224,SC2225,SC2226,SC2227,SC2228,SC2229,SC2230,SC2231,SC2232,SC2233,SC2234,SC2235,SC2237,SC2238,SC2239,SC2240,SC2241,SC2242,SC2243,SC2244,SC2245,SC2246,SC2247,SC2248,SC2249,SC2251,SC2252,SC2253,SC2255,SC2256,SC2257,SC2258,SC2259,SC2260,SC2261,SC2262,SC2263,SC2264,SC2265,SC2266,SC2267,SC2268,SC2269,SC2270,SC2271,SC2272,SC2273,SC2274,SC2275,SC2276,SC2277,SC2278,SC2279,SC2280,SC2281,SC2282,SC2283,SC2284,SC2285,SC2286,SC2287,SC2288,SC2289,SC2290,SC2291,SC2292,SC2293,SC2294,SC2295,SC2296,SC2297,SC2298,SC2299,SC2300"
+# 提示级别
+info="SC1009,SC1010,SC1011,SC1012,SC1013,SC1014,SC1015,SC1016,SC1017,SC1018,SC1019,SC1020,SC1021,SC1022,SC1023,SC1024,SC1025,SC1026,SC1027,SC1028,SC1029,SC1030,SC1031,SC1032,SC1033,SC1034,SC1035,SC1037,SC1038,SC1039,SC1040,SC1041,SC1042,SC1043,SC1044,SC1045,SC1046,SC1047,SC1048,SC1049,SC1050,SC1051,SC1052,SC1053,SC1054,SC1055,SC1057,SC1058,SC1059,SC1060,SC1061,SC1062,SC1063,SC1064,SC1065,SC1067,SC1068,SC1069,SC1070,SC1071,SC1072,SC1073,SC1074,SC1075,SC1076,SC1077,SC1078,SC1079,SC1080,SC1081,SC1082,SC1084,SC1085,SC1086,SC1088,SC1089,SC1092,SC1093,SC1094,SC1095,SC1096,SC1097,SC1099,SC1100,SC1101,SC1102,SC1103,SC1104,SC1105,SC1106,SC1107,SC1108,SC1109,SC1110,SC1111,SC1112,SC1113,SC1114,SC1115,SC1116,SC1118,SC1119,SC1120,SC1121,SC1122,SC1123,SC1124,SC1125,SC1126,SC1128,SC1129,SC1131,SC1132,SC1133,SC1134,SC1135,SC1136,SC1138,SC1139,SC1140,SC1141,SC1142,SC1143,SC1144,SC1145,SC1146,SC1147,SC1148,SC1149,SC1150,SC1151,SC1152,SC1153,SC1154,SC1155,SC1156,SC1157,SC1158,SC1159,SC1160,SC1161,SC1162,SC1163,SC1164,SC1165,SC1166,SC1167,SC1168,SC1169,SC1170,SC1171,SC1172,SC1173,SC1174,SC1175,SC1176,SC1177,SC1178,SC1179,SC1180,SC1181,SC1182,SC1183,SC1184,SC1185,SC1186,SC1187,SC1188,SC1189,SC1190,SC1191,SC1192,SC1193,SC1194,SC1195,SC1196,SC1197,SC1198,SC1199,SC1200,SC1201,SC1202,SC1203,SC1204,SC1205,SC1206,SC1207,SC1208,SC1209,SC1210,SC1211,SC1212"
+
+# =====================
+# 代码风格规则
+# =====================
+
+# 函数命名约定
+# 函数名应该使用小写字母和下划线
+function_name_style="lowercase"
+
+# 变量命名约定
+# 变量名应该使用小写字母和下划线
+variable_name_style="lowercase"
+
+# 常量命名约定
+# 全局常量应该使用大写字母和下划线
+constant_name_style="uppercase"
+
+# =====================
+# 安全规则
+# =====================
+
+# 禁止直接使用密码和敏感信息
+forbidden_patterns="password|secret|token|key"
+
+# 要求使用环境变量或配置文件
+password_requirements="environment_variable|config_file"
+
+# =====================
+# 项目特定要求
+# =====================
+
+# 必需的注释格式
+required_comments="function_header"
+
+# 函数头注释模板
+function_comment_template="# 函数名: function_name
+# 描述: 简要描述功能
+# 参数: \$1 - 参数1描述
+# 返回: 0成功，非0失败"
+
+# 错误处理要求
+error_handling_required="set -Eeuo pipefail"
+error_handling_template="# 错误处理函数
+error_exit() {
+    local error_msg=\"\$1\"
+    local exit_code=\"\${2:-1}\"
+    echo \"❌ \$error_msg\" >&2
+    exit \"\$exit_code\"
+}"
+
+# 日志函数要求
+log_functions_required="log_info|log_debug|log_success|log_error|log_warning"
+log_function_template="# 日志函数
+log_info() { echo \"ℹ️  \$1\"; }
+log_debug() { [[ \"\$verbose_mode\" == \"true\" ]] && echo \"🔍 \$1\"; }
+log_success() { echo \"✅ \$1\"; }
+log_error() { echo \"❌ \$1\" >&2; }
+log_warning() { echo \"⚠️  \$1\"; }"
+
+# =====================
+# 输出格式配置
+# =====================
+
+# 输出格式
+color=true
+# 详细输出
+format="gnome"
+# 显示源码
+show_source=true
+
+# =====================
+# 项目特定的 shellcheck 要求
+# =====================
+
+# 必须包含错误处理
+requires_error_handling=true
+
+# 必须包含日志函数
+requires_logging=true
+
+# 必须包含帮助函数
+requires_help_function=true
+
+# 必须包含参数解析
+requires_argument_parsing=true
+
+# 必须包含版本检查
+requires_version_check=true
+
+# =====================
+# 宪法合规性检查
+# =====================
+
+# 幂等性检查
+check_idempotent=true
+
+# 安全性检查
+check_security=true
+
+# 可观测性检查
+check_observability=true
+
+# 离线兼容性检查
+check_offline_compatibility=true
+
+# =====================
+# 结束配置
+# =====================

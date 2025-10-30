@@ -1,0 +1,59 @@
+# Conda 配置文件
+# 由 Project Sentinel 生成的国内镜像配置
+
+# 镜像站配置
+channel_alias: https://mirrors.tuna.tsinghua.edu.cn/anaconda
+default_channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/r
+
+custom_channels:
+  conda-forge: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  msys2: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  bioconda: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  menpo: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  pytorch: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  fastai: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+
+custom_multichannels:
+  all: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+  conda-forge
+
+channels:
+  - defaults
+  - conda-forge
+
+# 网络配置
+ssl_verify: true
+channel_priority: flexible
+
+# 超时配置
+connect_timeout_secs: 60
+remote_read_timeout_secs: 90
+
+# 更新配置
+update_dependencies: false
+auto_update_conda: false
+suppress_update_conda: true
+
+# 包管理配置
+always_copy: false
+always_softlink: false
+bzip2: true
+always_yes: false
+changeps1: true
+
+# 环境配置
+create_default_packages:
+  - python
+  - pip
+  - setuptools
+
+# 日志配置
+verbosity: 1
+show_channel_urls: true
+
+# 备份原始配置
+# 原始配置可通过以下命令备份：
+# conda config --show-sources > ~/.conda/condarc.backup
