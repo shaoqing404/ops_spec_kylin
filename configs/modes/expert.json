@@ -1,0 +1,11 @@
+{
+  "mode": "expert",
+  "description": "专家模式，解锁高级操作并允许跳过部分保护。",
+  "settings": {
+    "require_confirmation": false,
+    "allow_network_changes": true,
+    "enable_dry_run": false,
+    "log_level": "debug",
+    "allow_experimental": true
+  }
+}

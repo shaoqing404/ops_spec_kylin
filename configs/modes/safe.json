@@ -1,0 +1,11 @@
+{
+  "mode": "safe",
+  "description": "安全模式，启用严格校验与用户确认。",
+  "settings": {
+    "require_confirmation": true,
+    "allow_network_changes": false,
+    "enable_dry_run": true,
+    "log_level": "info",
+    "allow_experimental": false
+  }
+}

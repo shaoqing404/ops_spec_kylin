@@ -2,8 +2,8 @@
 # Error Recovery Guide Tests - Project Sentinel
 # Tests for scripts/error_recovery_guide.sh functionality
 
-load '../node_modules/bats-support/load'
-load '../node_modules/bats-assert/load'
+load 'test_helper/bats-support/load'
+load 'test_helper/bats-assert/load'
 
 # Setup test environment
 setup() {

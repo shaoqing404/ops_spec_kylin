@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "description": "Security tool package definitions",
+    "version": "1.0.0",
+    "updated_at": "2025-10-30"
+  },
+  "packages": {
+    "apt": [
+      "clamav",
+      "clamav-daemon",
+      "ufw",
+      "fail2ban"
+    ],
+    "dnf": [
+      "clamav",
+      "clamav-update",
+      "firewalld",
+      "fail2ban"
+    ],
+    "zypper": [
+      "clamav",
+      "clamav-update",
+      "firewalld",
+      "fail2ban"
+    ],
+    "pacman": [
+      "clamav",
+      "ufw",
+      "fail2ban"
+    ]
+  },
+  "services": {
+    "clamav_daemon": [
+      "clamav-daemon",
+      "clamd@scan"
+    ],
+    "firewall": [
+      "ufw",
+      "firewalld"
+    ]
+  },
+  "binary_checks": [
+    "clamscan",
+    "freshclam"
+  ]
+}

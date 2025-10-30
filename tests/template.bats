@@ -2,8 +2,8 @@
 # Project Sentinel: Bats 测试用例模板
 # 功能：为新创建的脚本提供标准测试框架模板
 
-load '../node_modules/bats-support/load'
-load '../node_modules/bats-assert/load'
+load 'test_helper/bats-support/load'
+load 'test_helper/bats-assert/load'
 
 # ========================
 # 测试配置部分

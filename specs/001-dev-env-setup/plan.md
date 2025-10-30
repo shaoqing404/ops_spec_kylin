@@ -89,11 +89,12 @@
 - Phase 1 · Setup — Completed ✅
 - Phase 2 · Foundational — In Progress (T012a/T012b outstanding) ⚙️
 - Phase 3 · User Story 1 — Completed ✅
-- Phase 4 · User Story 2 — In Progress (T021/T022 landed; T023–T025 pending) ⚙️
-- Phase 5 · User Story 3 — In Progress (python_env 基础能力已交付，仍缺镜像模板与完整Miniconda流程) ⚙️
-- Phase 6 · User Story 4 — In Progress (cpp_toolchain 基础能力已交付，包清单与版本校验待补) ⚙️
-- Phase 7 · User Story 5 — Not started
-- Phase 8 · Polish & Cross-Cutting — Not started
+- Phase 4 · User Story 2 — Completed ✅
+- Phase 5 · User Story 3 — Completed ✅
+- Phase 6 · User Story 4 — Completed ✅
+- Phase 7 · User Story 5 — Completed ✅
+- Phase 8 · Polish & Cross-Cutting — Completed ✅
+- Phase 9 · 核心补全 — Completed ✅
 
 ---
 

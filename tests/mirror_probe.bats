@@ -2,8 +2,8 @@
 # Mirror Probe Tests - Project Sentinel
 # Tests for scripts/mirror_probe.sh functionality
 
-load '../node_modules/bats-support/load'
-load '../node_modules/bats-assert/load'
+load 'test_helper/bats-support/load'
+load 'test_helper/bats-assert/load'
 
 # Setup test environment
 setup() {

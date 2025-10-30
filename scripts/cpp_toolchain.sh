@@ -38,6 +38,211 @@ declare -A DEVELOPMENT_TOOLS=(
     ["cross-arm"]="gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf"
 )
 
+# 包清单与版本要求
+CPP_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CPP_REPO_ROOT="$(cd "${CPP_SCRIPT_DIR}/.." && pwd)"
+PACKAGE_MANIFEST_DIR="${CPP_REPO_ROOT}/configs/packages"
+
+declare -ga MANIFEST_PACKAGES=()
+declare -ga MANIFEST_SECTIONS=()
+declare -g MIN_GCC_REQUIRED=""
+declare -g MIN_CLANG_REQUIRED=""
+declare -g MIN_CMAKE_REQUIRED=""
+declare -g MIN_GDB_REQUIRED=""
+
+ensure_jq_available() {
+    if ! command -v jq >/dev/null 2>&1; then
+        log_warning "jq 未安装，无法解析工具链包清单，请先安装 jq"
+        return 1
+    fi
+    return 0
+}
+
+load_package_manifest() {
+    local package_manager="$1"
+    require_param "$package_manager" "包管理器名称"
+
+    ensure_jq_available || return 1
+
+    local manifest_file="${PACKAGE_MANIFEST_DIR}/cpp-toolchain-${package_manager}.json"
+    MANIFEST_PACKAGES=()
+    MANIFEST_SECTIONS=()
+    MIN_GCC_REQUIRED=""
+    MIN_CLANG_REQUIRED=""
+    MIN_CMAKE_REQUIRED=""
+    MIN_GDB_REQUIRED=""
+
+    if [[ ! -f "$manifest_file" ]]; then
+        log_warning "未找到工具链包清单: $manifest_file"
+        return 1
+    fi
+
+    MIN_GCC_REQUIRED=$(jq -r '.metadata.min_versions.gcc // empty' "$manifest_file")
+    MIN_CLANG_REQUIRED=$(jq -r '.metadata.min_versions.clang // empty' "$manifest_file")
+    MIN_CMAKE_REQUIRED=$(jq -r '.metadata.min_versions.cmake // empty' "$manifest_file")
+    MIN_GDB_REQUIRED=$(jq -r '.metadata.min_versions.gdb // empty' "$manifest_file")
+
+    mapfile -t MANIFEST_SECTIONS < <(jq -r '.packages | keys[]' "$manifest_file")
+
+    if [[ ${#MANIFEST_SECTIONS[@]} -eq 0 ]]; then
+        log_warning "包清单中未定义任何包组: $manifest_file"
+        return 1
+    fi
+
+    declare -A seen_packages=()
+    for section in "${MANIFEST_SECTIONS[@]}"; do
+        mapfile -t section_packages < <(jq -r ".packages.\"${section}\"[]?" "$manifest_file")
+        if [[ ${#section_packages[@]} -eq 0 ]]; then
+            continue
+        fi
+        log_debug "加载包组 ${section}: ${section_packages[*]}"
+        for pkg in "${section_packages[@]}"; do
+            if [[ -n "$pkg" && -z "${seen_packages[$pkg]:-}" ]]; then
+                MANIFEST_PACKAGES+=("$pkg")
+                seen_packages["$pkg"]=1
+            fi
+        done
+    done
+
+    if [[ ${#MANIFEST_PACKAGES[@]} -eq 0 ]]; then
+        log_warning "包清单为空: $manifest_file"
+        return 1
+    fi
+
+    log_info "已加载 ${package_manager} 包清单，共 ${#MANIFEST_PACKAGES[@]} 个包"
+    return 0
+}
+
+compare_versions() {
+    local version_a="$1"
+    local version_b="$2"
+
+    IFS='.' read -r -a parts_a <<< "${version_a//[^0-9.]/}"
+    IFS='.' read -r -a parts_b <<< "${version_b//[^0-9.]/}"
+
+    local length=${#parts_a[@]}
+    if (( ${#parts_b[@]} > length )); then
+        length=${#parts_b[@]}
+    fi
+
+    for ((i=0; i<length; i++)); do
+        local a=${parts_a[i]:-0}
+        local b=${parts_b[i]:-0}
+        if ((10#$a > 10#$b)); then
+            echo 1
+            return
+        elif ((10#$a < 10#$b)); then
+            echo -1
+            return
+        fi
+    done
+
+    echo 0
+}
+
+version_ge() {
+    local compare_result
+    compare_result=$(compare_versions "$1" "$2")
+    [[ "$compare_result" -ge 0 ]]
+}
+
+get_compiler_version() {
+    local compiler="$1"
+
+    if ! command -v "$compiler" >/dev/null 2>&1; then
+        echo ""
+        return 1
+    fi
+
+    case "$compiler" in
+        gcc)
+            "$compiler" -dumpfullversion 2>/dev/null || "$compiler" -dumpversion 2>/dev/null
+            ;;
+        g++)
+            "$compiler" -dumpfullversion 2>/dev/null || "$compiler" -dumpversion 2>/dev/null
+            ;;
+        clang|clang++)
+            "$compiler" --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?'
+            ;;
+        cmake)
+            "$compiler" --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?'
+            ;;
+        gdb)
+            "$compiler" --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?'
+            ;;
+        *)
+            "$compiler" --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?'
+            ;;
+    esac
+}
+
+verify_compiler_versions() {
+    local issues=0
+
+    if [[ -n "$MIN_GCC_REQUIRED" ]]; then
+        local gcc_version
+        gcc_version=$(get_compiler_version "gcc")
+        if [[ -z "$gcc_version" ]]; then
+            log_warning "未检测到 GCC，请确认已安装"
+            ((issues++))
+        elif version_ge "$gcc_version" "$MIN_GCC_REQUIRED"; then
+            log_success "GCC 版本满足要求: $gcc_version (>= $MIN_GCC_REQUIRED)"
+        else
+            log_warning "GCC 版本过低: $gcc_version (< $MIN_GCC_REQUIRED)"
+            ((issues++))
+        fi
+    fi
+
+    if [[ -n "$MIN_CLANG_REQUIRED" ]]; then
+        local clang_version
+        clang_version=$(get_compiler_version "clang")
+        if [[ -z "$clang_version" ]]; then
+            log_warning "未检测到 Clang，请确认已安装"
+            ((issues++))
+        elif version_ge "$clang_version" "$MIN_CLANG_REQUIRED"; then
+            log_success "Clang 版本满足要求: $clang_version (>= $MIN_CLANG_REQUIRED)"
+        else
+            log_warning "Clang 版本过低: $clang_version (< $MIN_CLANG_REQUIRED)"
+            ((issues++))
+        fi
+    fi
+
+    if [[ -n "$MIN_CMAKE_REQUIRED" ]]; then
+        local cmake_version
+        cmake_version=$(get_compiler_version "cmake")
+        if [[ -z "$cmake_version" ]]; then
+            log_warning "未检测到 CMake，请确认已安装"
+            ((issues++))
+        elif version_ge "$cmake_version" "$MIN_CMAKE_REQUIRED"; then
+            log_success "CMake 版本满足要求: $cmake_version (>= $MIN_CMAKE_REQUIRED)"
+        else
+            log_warning "CMake 版本过低: $cmake_version (< $MIN_CMAKE_REQUIRED)"
+            ((issues++))
+        fi
+    fi
+
+    if [[ -n "$MIN_GDB_REQUIRED" ]]; then
+        local gdb_version
+        gdb_version=$(get_compiler_version "gdb")
+        if [[ -z "$gdb_version" ]]; then
+            log_warning "未检测到 GDB，请确认已安装"
+            ((issues++))
+        elif version_ge "$gdb_version" "$MIN_GDB_REQUIRED"; then
+            log_success "GDB 版本满足要求: $gdb_version (>= $MIN_GDB_REQUIRED)"
+        else
+            log_warning "GDB 版本过低: $gdb_version (< $MIN_GDB_REQUIRED)"
+            ((issues++))
+        fi
+    fi
+
+    if (( issues == 0 )); then
+        return 0
+    fi
+
+    log_warning "部分编译器或工具未满足最低版本要求，请考虑升级"
+    return 1
+}
+
 # 初始化C/C++工具链系统
 init_cpp_toolchain() {
     log_info "初始化C/C++工具链系统..."
@@ -97,7 +302,8 @@ install_base_development_tools() {
     # 检查root权限
     if [[ $EUID -ne 0 ]]; then
         log_warning "需要root权限安装系统工具，尝试使用用户模式"
-        return install_user_tools
+        install_user_tools
+        return $?
     fi
 
     # 根据发行版安装工具
@@ -107,6 +313,9 @@ install_base_development_tools() {
             ;;
         "centos"|"fedora"|"rhel")
             install_redhat_tools
+            ;;
+        "opensuse"|"opensuse-leap"|"suse"|"sles")
+            install_suse_tools
             ;;
         *)
             log_warning "未知发行版，尝试通用安装"
@@ -121,18 +330,35 @@ install_base_development_tools() {
 install_debian_tools() {
     log_info "安装Debian系列开发工具..."
 
-    if apt update >/dev/null 2>&1; then
+    local packages=()
+
+    if load_package_manifest "apt"; then
+        packages=("${MANIFEST_PACKAGES[@]}")
+    else
+        log_warning "使用内置包列表作为备用"
         for tool_group in "${!DEVELOPMENT_TOOLS[@]}"; do
-            local tools="${DEVELOPMENT_TOOLS[$tool_group]}"
-            if apt install -y $tools >/dev/null 2>&1; then
-                log_success "已安装 $tool_group 工具: $tools"
-            else
-                log_warning "安装 $tool_group 工具失败: $tools"
-            fi
+            local tools=()
+            read -r -a tools <<< "${DEVELOPMENT_TOOLS[$tool_group]}"
+            packages+=("${tools[@]}")
         done
+    fi
+
+    if [[ ${#packages[@]} -eq 0 ]]; then
+        log_error "未找到可安装的软件包"
+        return 1
+    fi
+
+    if ! apt update >/dev/null 2>&1; then
+        log_error "APT更新失败"
+        return 1
+    fi
+
+    if apt install -y "${packages[@]}" >/dev/null 2>&1; then
+        log_success "已安装开发工具: ${packages[*]}"
+        verify_compiler_versions || true
         return 0
     else
-        log_error "APT更新失败"
+        log_error "安装开发工具失败: ${packages[*]}"
         return 1
     fi
 }
@@ -141,28 +367,81 @@ install_debian_tools() {
 install_redhat_tools() {
     log_info "安装RedHat系列开发工具..."
 
-    if command -v dnf >/dev/null 2>&1; then
+    local packages=()
+
+    if load_package_manifest "dnf"; then
+        packages=("${MANIFEST_PACKAGES[@]}")
+    else
+        log_warning "使用内置包列表作为备用"
         for tool_group in "${!DEVELOPMENT_TOOLS[@]}"; do
-            local tools="${DEVELOPMENT_TOOLS[$tool_group]}"
-            if dnf install -y $tools >/dev/null 2>&1; then
-                log_success "已安装 $tool_group 工具: $tools"
-            else
-                log_warning "安装 $tool_group 工具失败: $tools"
-            fi
+            local tools=()
+            read -r -a tools <<< "${DEVELOPMENT_TOOLS[$tool_group]}"
+            packages+=("${tools[@]}")
         done
+    fi
+
+    if [[ ${#packages[@]} -eq 0 ]]; then
+        log_error "未找到可安装的软件包"
+        return 1
+    fi
+
+    if command -v dnf >/dev/null 2>&1; then
+        if dnf install -y "${packages[@]}" >/dev/null 2>&1; then
+            log_success "已安装开发工具: ${packages[*]}"
+            verify_compiler_versions || true
+        else
+            log_error "安装开发工具失败: ${packages[*]}"
+            return 1
+        fi
         return 0
     elif command -v yum >/dev/null 2>&1; then
-        for tool_group in "${!DEVELOPMENT_TOOLS[@]}"; do
-            local tools="${DEVELOPMENT_TOOLS[$tool_group]}"
-            if yum install -y $tools >/dev/null 2>&1; then
-                log_success "已安装 $tool_group 工具: $tools"
-            else
-                log_warning "安装 $tool_group 工具失败: $tools"
-            fi
-        done
+        if yum install -y "${packages[@]}" >/dev/null 2>&1; then
+            log_success "已安装开发工具: ${packages[*]}"
+            verify_compiler_versions || true
+        else
+            log_error "安装开发工具失败: ${packages[*]}"
+            return 1
+        fi
         return 0
     else
         log_error "未找到支持的包管理器"
+        return 1
+    fi
+}
+
+# 安装SUSE系列工具
+install_suse_tools() {
+    log_info "安装SUSE系列开发工具..."
+
+    local packages=()
+    if load_package_manifest "zypper"; then
+        packages=("${MANIFEST_PACKAGES[@]}")
+    else
+        log_warning "使用内置包列表作为备用"
+        for tool_group in "${!DEVELOPMENT_TOOLS[@]}"; do
+            local tools=()
+            read -r -a tools <<< "${DEVELOPMENT_TOOLS[$tool_group]}"
+            packages+=("${tools[@]}")
+        done
+    fi
+
+    if [[ ${#packages[@]} -eq 0 ]]; then
+        log_error "未找到可安装的软件包"
+        return 1
+    fi
+
+    if ! command -v zypper >/dev/null 2>&1; then
+        log_error "zypper 未找到，无法安装SUSE工具链"
+        return 1
+    fi
+
+    if zypper --non-interactive refresh >/dev/null 2>&1 && \
+       zypper --non-interactive install "${packages[@]}" >/dev/null 2>&1; then
+        log_success "已安装开发工具: ${packages[*]}"
+        verify_compiler_versions || true
+        return 0
+    else
+        log_error "安装开发工具失败: ${packages[*]}"
         return 1
     fi
 }
@@ -174,7 +453,7 @@ install_generic_tools() {
     # 尝试多种包管理器
     local install_success=0
 
-    for pm in "apt" "dnf" "yum" "pacman"; do
+    for pm in "apt" "dnf" "yum" "zypper" "pacman"; do
         if command -v "$pm" >/dev/null 2>&1; then
             log_info "使用 $pm 包管理器安装工具"
             case "$pm" in
@@ -183,6 +462,9 @@ install_generic_tools() {
                     ;;
                 "dnf"|"yum")
                     install_redhat_tools
+                    ;;
+                "zypper")
+                    install_suse_tools
                     ;;
                 "pacman")
                     install_arch_tools
@@ -206,10 +488,10 @@ install_arch_tools() {
     log_info "安装Arch系列开发工具..."
 
     # 使用Pacman安装开发工具
-    local tools="gcc g++ make cmake gdb valgrind strace cppcheck"
+    local tools=(gcc g++ make cmake gdb valgrind strace cppcheck)
 
-    if pacman -Sy --noconfirm $tools >/dev/null 2>&1; then
-        log_success "已安装基础开发工具: $tools"
+    if pacman -Sy --noconfirm "${tools[@]}" >/dev/null 2>&1; then
+        log_success "已安装基础开发工具: ${tools[*]}"
         return 0
     else
         log_error "Pacman工具安装失败"
@@ -260,7 +542,7 @@ configure_cross_compilation() {
     # 验证目标架构
     if [[ -z "${CROSS_TARGETS[$target_arch]:-}" ]]; then
         log_error "不支持的目标架构: $target_arch"
-        log_info "支持的架构: ${!CROSS_TARGETS[@]}"
+        log_info "支持的架构: ${!CROSS_TARGETS[*]}"
         return 1
     fi
 
@@ -297,13 +579,13 @@ install_cross_debian() {
     log_info "安装Debian交叉编译工具: $target_arch (GCC $gcc_version)"
 
     # 安装基本交叉编译工具
-    local cross_tools="$target_arch-gcc $target_arch-g++ $target_arch-gdb"
+    local cross_tools=("$target_arch-gcc" "$target_arch-g++" "$target_arch-gdb")
 
-    if apt install -y $cross_tools >/dev/null 2>&1; then
-        log_success "交叉编译工具安装完成: $cross_tools"
+    if apt install -y "${cross_tools[@]}" >/dev/null 2>&1; then
+        log_success "交叉编译工具安装完成: ${cross_tools[*]}"
         return 0
     else
-        log_error "交叉编译工具安装失败: $cross_tools"
+        log_error "交叉编译工具安装失败: ${cross_tools[*]}"
         return 1
     fi
 }
@@ -316,26 +598,25 @@ install_cross_redhat() {
     log_info "安装RedHat交叉编译工具: $target_arch (GCC $gcc_version)"
 
     if command -v dnf >/dev/null 2>&1; then
-        local repo_name="cross-compiler-$target_arch"
-        dnf copr enable mcronin/cross-compiler-$target_arch >/dev/null 2>&1 || true
+        dnf copr enable "mcronin/cross-compiler-$target_arch" >/dev/null 2>&1 || true
 
-        local cross_tools="gcc-toolchain-cross-$target_arch g++-toolchain-cross-$target_arch"
+        local cross_tools=("gcc-toolchain-cross-$target_arch" "g++-toolchain-cross-$target_arch")
 
-        if dnf install -y $cross_tools >/dev/null 2>&1; then
-            log_success "交叉编译工具安装完成: $cross_tools"
+        if dnf install -y "${cross_tools[@]}" >/dev/null 2>&1; then
+            log_success "交叉编译工具安装完成: ${cross_tools[*]}"
             return 0
         else
-            log_error "交叉编译工具安装失败: $cross_tools"
+            log_error "交叉编译工具安装失败: ${cross_tools[*]}"
             return 1
         fi
     elif command -v yum >/dev/null 2>&1; then
-        local cross_tools="$target_arch-gcc $target_arch-g++"
+        local cross_tools=("$target_arch-gcc" "$target_arch-g++")
 
-        if yum install -y $cross_tools >/dev/null 2>&1; then
-            log_success "交叉编译工具安装完成: $cross_tools"
+        if yum install -y "${cross_tools[@]}" >/dev/null 2>&1; then
+            log_success "交叉编译工具安装完成: ${cross_tools[*]}"
             return 0
         else
-            log_error "交叉编译工具安装失败: $cross_tools"
+            log_error "交叉编译工具安装失败: ${cross_tools[*]}"
             return 1
         fi
     else
@@ -532,7 +813,7 @@ restore_toolchain_config() {
     fi
 
     echo "警告：此操作将恢复工具链配置！"
-    read -p "是否继续？(y/N): " confirm
+    read -r -p "是否继续？(y/N): " confirm
     if [[ "$confirm" != "y" && "$confirm" != "Y" ]]; then
         log_info "操作已取消"
         return 1
@@ -717,7 +998,8 @@ generate_cpp_report() {
     fi
     detected_compilers=$(printf '%s\n' "${compilers[@]}" | jq -R . | jq -s .)
 
-    local report_content=$(cat << EOF
+    local report_content
+    report_content=$(cat << EOF
 {
   "report": {
     "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
@@ -789,53 +1071,50 @@ main() {
 }
 
 # 参数解析（主要用于测试和调试）
-case "${1:-}" in
-    --init)
-        init_cpp_toolchain
-        exit $?
-        ;;
-    --manage)
-        require_param "${2:-}" "操作类型"
-        manage_cpp_toolchain "$2" "${3:-}"
-        exit $?
-        ;;
-    --cross-compile)
-        require_param "${2:-}" "目标架构"
-        configure_cross_compilation "$2" "${3:-auto}"
-        exit $?
-        ;;
-    --template)
-        require_param "${2:-}" "模板类型"
-        require_param "${3:-}" "输出路径"
-        create_cpp_config_template "$2" "$3"
-        exit $?
-        ;;
-    --report)
-        generate_cpp_report "$2"
-        exit $?
-        ;;
-    --help|-h)
-        echo "用法: $0 [选项]"
-        echo "选项:"
-        echo "  --init                      初始化C/C++工具链系统"
-        echo "  --manage ACTION [TARGET]    管理工具链 (list-targets|install-tools|configure-target|backup-config|restore-config)"
-        echo "  --cross-compile TARGET [GCC_VER]  配置交叉编译环境"
-        echo "  --template TYPE PATH        创建配置模板"
-        echo "  --report [FILE]             生成工具链报告"
-        echo "  --help, -h                  显示帮助"
-        exit 0
-        ;;
-    *)
-        error_exit "未知参数: $1"
-        ;;
-esac
-
-# 如果被 source，则不执行参数解析和主函数
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    init_cpp_toolchain
-
-    # 如果没有参数，显示默认信息
-    if [[ $# -eq 0 ]]; then
+    if [[ $# -gt 0 ]]; then
+        case "$1" in
+            --init)
+                init_cpp_toolchain
+                exit $?
+                ;;
+            --manage)
+                require_param "${2:-}" "操作类型"
+                manage_cpp_toolchain "$2" "${3:-}"
+                exit $?
+                ;;
+            --cross-compile)
+                require_param "${2:-}" "目标架构"
+                configure_cross_compilation "$2" "${3:-auto}"
+                exit $?
+                ;;
+            --template)
+                require_param "${2:-}" "模板类型"
+                require_param "${3:-}" "输出路径"
+                create_cpp_config_template "$2" "$3"
+                exit $?
+                ;;
+            --report)
+                generate_cpp_report "$2"
+                exit $?
+                ;;
+            --help|-h)
+                echo "用法: $0 [选项]"
+                echo "选项:"
+                echo "  --init                      初始化C/C++工具链系统"
+                echo "  --manage ACTION [TARGET]    管理工具链 (list-targets|install-tools|configure-target|backup-config|restore-config)"
+                echo "  --cross-compile TARGET [GCC_VER]  配置交叉编译环境"
+                echo "  --template TYPE PATH        创建配置模板"
+                echo "  --report [FILE]             生成工具链报告"
+                echo "  --help, -h                  显示帮助"
+                exit 0
+                ;;
+            *)
+                error_exit "未知参数: ${1:-}"
+                ;;
+        esac
+    else
+        init_cpp_toolchain
         main
     fi
 fi

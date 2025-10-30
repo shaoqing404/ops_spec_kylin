@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "description": "Offline/local mirror definition",
+    "created_at": "2025-10-30"
+  },
+  "mirrors": [
+    {
+      "name": "local-repo",
+      "path": "/mnt/offline-mirrors/repos",
+      "supported_distro": [
+        "debian",
+        "ubuntu",
+        "kylin"
+      ],
+      "notes": "挂载本地离线仓库目录后指向此路径。"
+    },
+    {
+      "name": "local-packages",
+      "path": "/mnt/offline-mirrors/packages",
+      "supported_distro": [
+        "rhel",
+        "centos",
+        "opensuse"
+      ],
+      "notes": "RPM/ZYPPER 离线包缓存。"
+    }
+  ]
+}

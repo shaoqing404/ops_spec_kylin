@@ -5,8 +5,8 @@
 # 相对路径已更新，确保测试文件能正确相对 scripts 目录定位 cli_parser.sh
 # 注意：基于设计约束，测试当前使用cp或mv操作进行验证，因为不能保证所有shell具备 mkdir -p 创建嵌套目录的能力
 
-load '../node_modules/bats-support/load'
-load '../node_modules/bats-assert/load'
+load 'test_helper/bats-support/load'
+load 'test_helper/bats-assert/load'
 
 # 设置测试目录
 setup() {

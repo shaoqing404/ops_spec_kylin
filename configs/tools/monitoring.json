@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "description": "Monitoring tool package definitions",
+    "version": "1.0.0",
+    "updated_at": "2025-10-30"
+  },
+  "packages": {
+    "apt": [
+      "htop",
+      "iftop",
+      "iotop",
+      "nethogs",
+      "glances"
+    ],
+    "dnf": [
+      "htop",
+      "iftop",
+      "iotop",
+      "nethogs",
+      "glances"
+    ],
+    "zypper": [
+      "htop",
+      "iftop",
+      "iotop",
+      "nethogs",
+      "glances"
+    ],
+    "pacman": [
+      "htop",
+      "iftop",
+      "iotop",
+      "nethogs",
+      "glances"
+    ]
+  },
+  "optional_packages": {
+    "apt": [
+      "sysstat",
+      "dstat"
+    ],
+    "dnf": [
+      "sysstat",
+      "dstat"
+    ],
+    "zypper": [
+      "sysstat",
+      "dstat"
+    ],
+    "pacman": [
+      "sysstat",
+      "dstat"
+    ]
+  },
+  "service_checks": [
+    "systemd-journald",
+    "rsyslog"
+  ],
+  "binary_checks": [
+    "htop",
+    "nethogs"
+  ]
+}

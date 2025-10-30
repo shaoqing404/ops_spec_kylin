@@ -162,16 +162,16 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 测试任务 (可选)
 
-- [ ] T032 [P] [US4] 创建工具链安装单元测试 tests/toolchain_install.bats
-- [ ] T033 [P] [US4] 创建C/C++环境验证测试 tests/cpp_env.bats
+- [x] T032 [P] [US4] 创建工具链安装单元测试 tests/toolchain_install.bats
+- [x] T033 [P] [US4] 创建C/C++环境验证测试 tests/cpp_env.bats
 
 ### 实现任务
 
 - [x] T034 [P] [US4] 实现工具链安装脚本 `scripts/cpp_toolchain.sh`
-- [ ] T035 [P] [US4] 创建Debian/Ubuntu工具包清单 `configs/packages/cpp-toolchain-apt.json`
-- [ ] T036 [P] [US4] 创建RPM系工具包清单 `configs/packages/cpp-toolchain-dnf.json`
-- [ ] T037 [P] [US4] 创建SUSE系工具包清单 `configs/packages/cpp-toolchain-zypper.json`
-- [ ] T038 [US4] 实现编译器版本验证功能
+- [x] T035 [P] [US4] 创建Debian/Ubuntu工具包清单 `configs/packages/cpp-toolchain-apt.json`
+- [x] T036 [P] [US4] 创建RPM系工具包清单 `configs/packages/cpp-toolchain-dnf.json`
+- [x] T037 [P] [US4] 创建SUSE系工具包清单 `configs/packages/cpp-toolchain-zypper.json`
+- [x] T038 [US4] 实现编译器版本验证功能
 
 **检查点**: 所有用户故事都应该能独立工作并正确集成
 
@@ -185,15 +185,15 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 测试任务 (可选)
 
-- [ ] T039 [P] [US5] 创建监控工具安装测试 tests/monitoring_install.bats
-- [ ] T040 [P] [US5] 创建安全工具安装测试 tests/security_install.bats
+- [x] T039 [P] [US5] 创建监控工具安装测试 `tests/monitoring_install.bats`
+- [x] T040 [P] [US5] 创建安全工具安装测试 `tests/security_install.bats`
 
 ### 实现任务
 
-- [ ] T041 [P] [US5] 实现监控工具安装脚本 scripts/monitoring.sh
-- [ ] T042 [P] [US5] 实现ClamAV安装脚本 scripts/clamav_setup.sh
-- [ ] T043 [US5] 创建工具配置文件 configs/tools/monitoring.json, configs/tools/security.json
-- [ ] T044 [US5] 实现工具功能验证脚本
+- [x] T041 [P] [US5] 实现监控工具安装脚本 `scripts/monitoring.sh`
+- [x] T042 [P] [US5] 实现ClamAV安装脚本 `scripts/clamav_setup.sh`
+- [x] T043 [US5] 创建工具配置文件 `configs/tools/monitoring.json`, `configs/tools/security.json`
+- [x] T044 [US5] 实现工具功能验证脚本 `scripts/tool_validation.sh`
 
 **检查点**: 所有用户故事都应该完成并可独立测试
 
@@ -222,26 +222,26 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 离线模式支持 (对应 FR-011)
 
-- [ ] T053 [P] 创建离线包缓存目录结构 configs/offline/
-- [ ] T054 [P] 实现离线环境检测脚本 scripts/offline_detector.sh
-- [ ] T055 实现本地镜像源配置文件 configs/mirrors/local.json
-- [ ] T056 创建离线安装策略指导文档 docs/offline-guide.md
+- [x] T053 [P] 创建离线包缓存目录结构 `configs/offline/`
+- [x] T054 [P] 实现离线环境检测脚本 `scripts/offline_detector.sh`
+- [x] T055 实现本地镜像源配置文件 `configs/mirrors/local.json`
+- [x] T056 创建离线安装策略指导文档 `docs/offline-guide.md`
 
 ### 专家模式实现 (对应 FR-013 和 US1-US5 需求)
 
-- [ ] T057 [P] 实现模式切换核心脚本 scripts/mode_switcher.sh
-- [ ] T058 [P] 创建专家模式配置文件 configs/modes/expert.json
-- [ ] T059 创建安全模式配置文件 configs/modes/safe.json
-- [ ] T060 实现模式验证和切换逻辑，支持手动验证解锁（符合宪法安全要求）
+- [x] T057 [P] 实现模式切换核心脚本 `scripts/mode_switcher.sh`
+- [x] T058 [P] 创建专家模式配置文件 `configs/modes/expert.json`
+- [x] T059 创建安全模式配置文件 `configs/modes/safe.json`
+- [x] T060 实现模式验证和切换逻辑，支持手动验证解锁（符合宪法安全要求）
 
 ### 用户体验优化 (提升独立测试能力)
 
-- [ ] T061 [P] 创建进度显示框架脚本 scripts/progress_tracker.sh
-- [ ] T062 实现用户反馈收集轻量功能（运行后简单问卷）
-- [ ] T074 创建性能监控和测量框架 scripts/performance_monitor.sh
-- [ ] T075 实现 /ops.init 执行时间跟踪和报告
-- [ ] T076 创建性能基准测试脚本 scripts/performance_benchmark.sh
-- [ ] T077 实现执行时间日志记录到 logs/performance.log
+- [x] T061 [P] 创建进度显示框架脚本 `scripts/progress_tracker.sh`
+- [x] T062 实现用户反馈收集轻量功能（运行后简单问卷）`scripts/feedback_collector.sh`
+- [x] T074 创建性能监控和测量框架 `scripts/performance_monitor.sh`
+- [x] T075 实现 /ops.init 执行时间跟踪和报告 `scripts/init_timer.sh`
+- [x] T076 创建性能基准测试脚本 `scripts/performance_benchmark.sh`
+- [x] T077 实现执行时间日志记录到 `logs/performance.log`
 
 ---
 

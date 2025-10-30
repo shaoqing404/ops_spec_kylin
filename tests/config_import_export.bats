@@ -2,8 +2,8 @@
 # Configuration Import Export Tests - Project Sentinel
 # Tests for scripts/config_import_export.sh functionality
 
-load '../node_modules/bats-support/load'
-load '../node_modules/bats-assert/load'
+load 'test_helper/bats-support/load'
+load 'test_helper/bats-assert/load'
 
 # Setup test environment
 setup() {
