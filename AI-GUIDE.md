@@ -201,7 +201,7 @@ Risk Rules:
 **输入模板**：
 ```
 T1 发行版检测（scripts/distro_detect.sh）
-T2 源备份与切换（scripts/switch_mirrors.sh, scripts/restore_sources.sh）
+T2 源备份与切换（scripts/switch_mirrors.sh, scripts/restore_sources.sh*）
 T3 Miniconda 安装与镜像（scripts/setup_conda.sh; configs/pip.conf; configs/condarc）
 T4 C/C++ 工具链（scripts/toolchain_install.sh）
 T5 监控与安全（scripts/monitoring.sh; scripts/clamav_setup.sh）
@@ -255,7 +255,7 @@ T8 镜像健康探测（scripts/mirror_probe.sh; logs/mirror_probe.log）
 ```
 /ops.mirrors --action=test|switch|restore --distro=auto --profile=ustc|tuna|official --dry-run
 目标：测试/切换/回滚软件源；总是先备份到 configs/backup/<ts>/。
-产物：scripts/switch_mirrors.sh, scripts/restore_sources.sh, logs/mirror_probe.log。
+产物：scripts/switch_mirrors.sh, logs/mirror_probe.log。（*T023 仍在开发，暂以 configs/backup/ 手动回滚）
 安全：未通过 test 不得 switch；失败自动回滚。
 ```
 

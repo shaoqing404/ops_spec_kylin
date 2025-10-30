@@ -58,11 +58,11 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 **目的**: 建立项目基本结构和开发环境
 
-- [ ] T001 创建项目脚本目录结构 scripts/
-- [ ] T002 [P] 创建配置目录结构 configs/
-- [ ] T003 [P] 创建日志目录结构 logs/
-- [ ] T004 [P] 创建文档目录结构 docs/
-- [ ] T005 配置开发环境工具（shellcheck、bats-core、jq）
+- [x] T001 创建项目脚本目录结构 scripts/
+- [x] T002 [P] 创建配置目录结构 configs/
+- [x] T003 [P] 创建日志目录结构 logs/
+- [x] T004 [P] 创建文档目录结构 docs/
+- [x] T005 配置开发环境工具（shellcheck、bats-core、jq），由 `scripts/install_dev_tools.sh` 支撑
 
 ---
 
@@ -79,6 +79,8 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 - [x] T010 实现GPG签名验证框架
 - [x] T011 创建备份和恢复核心功能
 - [x] T012 实现包管理器抽象层（apt/dnf/zypper）
+- [ ] T012a [P] 实现配置导入导出功能 scripts/config_import_export.sh (对应FR-015)
+- [ ] T012b [P] 创建错误恢复指导文档生成器 scripts/error_recovery_guide.sh (对应FR-016)
 
 **检查点**: 基础设施准备就绪 - 可以开始并行实现用户故事
 
@@ -92,15 +94,15 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 测试任务 (可选)
 
-- [ ] T013 [P] [US1] 创建系统检测单元测试 tests/distro_detect.bats
-- [ ] T014 [P] [US1] 创建引导脚本集成测试 tests/bootstrap_integration.bats
+- [x] T013 [P] [US1] 创建系统检测单元测试 `tests/distro_detect.bats`
+- [x] T014 [P] [US1] 创建引导脚本集成测试 `tests/bootstrap_integration.bats`
 
 ### 实现任务
 
-- [ ] T015 [P] [US1] 实现主引导脚本 scripts/bootstrap.sh
-- [ ] T016 [US1] 实现发行版检测脚本 scripts/distro_detect.sh
-- [ ] T017 [US1] 实现基础配置文件 templates/default-config.json
-- [ ] T018 [US1] 创建MVP演示文档 docs/mvp-demo.md
+- [x] T015 [P] [US1] 实现主引导脚本 `scripts/bootstrap.sh`
+- [x] T016 [US1] 实现发行版检测脚本 `scripts/distro_detect.sh`
+- [x] T017 [US1] 实现基础配置文件 `configs/default-config.json`（原计划位置 templates/* 已合并至 configs/）
+- [x] T018 [US1] 创建MVP演示文档 `docs/mvp-demo.md`
 
 **检查点**: User Story 1 应该完全可用并能独立测试
 
@@ -114,16 +116,16 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 测试任务 (可选)
 
-- [ ] T019 [P] [US2] 创建镜像源探测单元测试 tests/mirror_probe.bats
-- [ ] T020 [P] [US2] 创建源切换集成测试 tests/source_switch.bats
+- [ ] T019 [P] [US2] 创建镜像源探测单元测试 `tests/mirror_probe.bats`
+- [ ] T020 [P] [US2] 创建源切换集成测试 `tests/source_switch.bats`
 
 ### 实现任务
 
-- [ ] T021 [P] [US2] 实现镜像源探测脚本 scripts/mirror_probe.sh
-- [ ] T022 [P] [US2] 实现源切换脚本 scripts/switch_mirrors.sh
-- [ ] T023 [US2] 实现源恢复脚本 scripts/restore_sources.sh
-- [ ] T024 [US2] 创建国内镜像配置文件 configs/mirrors/tuna.json, configs/mirrors/ustc.json
-- [ ] T025 [US2] 实现源配置备份机制
+- [x] T021 [P] [US2] 实现镜像源探测脚本 `scripts/mirror_probe.sh`
+- [x] T022 [P] [US2] 实现源切换脚本 `scripts/switch_mirrors.sh`
+- [ ] T023 [US2] 实现源恢复脚本（缺少 `scripts/restore_sources.sh`）
+- [ ] T024 [US2] 创建国内镜像配置文件 `configs/mirrors/tuna.json`, `configs/mirrors/ustc.json`
+- [ ] T025 [US2] 实现源配置备份机制（待将备份逻辑集成到镜像脚本流程）
 
 **检查点**: User Stories 1 和 2 都应该能独立工作
 
@@ -137,15 +139,15 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 测试任务 (可选)
 
-- [ ] T026 [P] [US3] 创建conda安装单元测试 tests/setup_conda.bats
-- [ ] T027 [P] [US3] 创建Python环境集成测试 tests/python_env.bats
+- [ ] T026 [P] [US3] 创建conda安装单元测试（待补充 `tests/setup_conda.bats`）
+- [x] T027 [P] [US3] 创建Python环境集成测试 `tests/python_env_test.sh`
 
 ### 实现任务
 
-- [ ] T028 [P] [US3] 实现Miniconda安装脚本 scripts/setup_conda.sh
-- [ ] T029 [US3] 创建pip配置模板 configs/pip.conf
-- [ ] T030 [US3] 创建conda配置模板 configs/condarc
-- [ ] T031 [US3] 实现国内pip/conda镜像配置
+- [x] T028 [P] [US3] 实现Python/Conda环境管理脚本 `scripts/python_env.sh`（后续可拆分Miniconda安装子命令）
+- [ ] T029 [US3] 创建pip配置模板 `configs/pip.conf`
+- [ ] T030 [US3] 创建conda配置模板 `configs/condarc`
+- [ ] T031 [US3] 实现国内pip/conda镜像配置（脚本已具备接口，仍需完整流程与文档）
 
 **检查点**: 所有用户故事现在都应该能独立工作
 
@@ -164,10 +166,10 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 实现任务
 
-- [ ] T034 [P] [US4] 实现工具链安装脚本 scripts/toolchain_install.sh
-- [ ] T035 [P] [US4] 创建Debian/Ubuntu工具包清单 configs/packages/cpp-toolchain-apt.json
-- [ ] T036 [P] [US4] 创建RPM系工具包清单 configs/packages/cpp-toolchain-dnf.json
-- [ ] T037 [P] [US4] 创建SUSE系工具包清单 configs/packages/cpp-toolchain-zypper.json
+- [x] T034 [P] [US4] 实现工具链安装脚本 `scripts/cpp_toolchain.sh`
+- [ ] T035 [P] [US4] 创建Debian/Ubuntu工具包清单 `configs/packages/cpp-toolchain-apt.json`
+- [ ] T036 [P] [US4] 创建RPM系工具包清单 `configs/packages/cpp-toolchain-dnf.json`
+- [ ] T037 [P] [US4] 创建SUSE系工具包清单 `configs/packages/cpp-toolchain-zypper.json`
 - [ ] T038 [US4] 实现编译器版本验证功能
 
 **检查点**: 所有用户故事都应该能独立工作并正确集成
@@ -200,6 +202,8 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 **目的**: 影响多个用户故事的改进和优化
 
+**关于User Story 6**: US6 (AI驱动的即时运维命令) 不需要专门的Phase，因为它是AI框架的核心能力，通过Phase 2的基础设施 + AI的自然语言处理实时实现。详见spec.md:196-227的Implementation Note说明。
+
 - [ ] T045 [P] 创建完整运维手册 docs/ops-cookbook.md
 - [ ] T046 运行所有shellcheck静态分析检查
 - [ ] T047 运行所有bats-core单元测试
@@ -227,12 +231,16 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 - [ ] T057 [P] 实现模式切换核心脚本 scripts/mode_switcher.sh
 - [ ] T058 [P] 创建专家模式配置文件 configs/modes/expert.json
 - [ ] T059 创建安全模式配置文件 configs/modes/safe.json
-- [ ] T060 实现模式验证和切换逻辑，支持一键解锁/锁定
+- [ ] T060 实现模式验证和切换逻辑，支持手动验证解锁（符合宪法安全要求）
 
 ### 用户体验优化 (提升独立测试能力)
 
 - [ ] T061 [P] 创建进度显示框架脚本 scripts/progress_tracker.sh
 - [ ] T062 实现用户反馈收集轻量功能（运行后简单问卷）
+- [ ] T074 创建性能监控和测量框架 scripts/performance_monitor.sh
+- [ ] T075 实现 /ops.init 执行时间跟踪和报告
+- [ ] T076 创建性能基准测试脚本 scripts/performance_benchmark.sh
+- [ ] T077 实现执行时间日志记录到 logs/performance.log
 
 ---
 

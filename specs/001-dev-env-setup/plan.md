@@ -86,12 +86,12 @@
 
 ## Progress Status
 
-- Phase 1 · Setup — Completed (2025-10-28) ✅
-- Phase 2 · Foundational — Completed (2025-10-28) ✅
-- Phase 3 · User Story 1 — Not started
-- Phase 4 · User Story 2 — Not started
-- Phase 5 · User Story 3 — Not started
-- Phase 6 · User Story 4 — Not started
+- Phase 1 · Setup — Completed ✅
+- Phase 2 · Foundational — In Progress (T012a/T012b outstanding) ⚙️
+- Phase 3 · User Story 1 — Completed ✅
+- Phase 4 · User Story 2 — In Progress (T021/T022 landed; T023–T025 pending) ⚙️
+- Phase 5 · User Story 3 — In Progress (python_env 基础能力已交付，仍缺镜像模板与完整Miniconda流程) ⚙️
+- Phase 6 · User Story 4 — In Progress (cpp_toolchain 基础能力已交付，包清单与版本校验待补) ⚙️
 - Phase 7 · User Story 5 — Not started
 - Phase 8 · Polish & Cross-Cutting — Not started
 
@@ -137,26 +137,43 @@ specs/001-dev-env-setup/
 ### Source Code (repository root)
 
 ```text
-Project Sentinel/
-├── scripts/             # 可执行脚本（含 *.sh）
-│   ├── bootstrap.sh     # 主引导脚本
-│   ├── distro_detect.sh # 发行版检测
-│   ├── switch_mirrors.sh # 源切换
-│   ├── restore_sources.sh # 源恢复
-│   ├── setup_conda.sh   # Miniconda安装
-│   ├── toolchain_install.sh # 工具链安装
-│   ├── monitoring.sh    # 监控工具安装
-│   ├── clamav_setup.sh  # ClamAV安装
-│   └── ci_check.sh      # 质量检查
-├── configs/             # 配置与备份
-│   ├── backup/          # 配置备份
-│   ├── pip.conf         # pip配置
-│   └── condarc          # conda配置
-├── docs/                # 文档与速查
-│   ├── constitution.md  # 项目宪法
-│   ├── ops-cookbook.md  # 运维手册
-│   └── project-guidance.md # 项目指导
-└── logs/                # 运行日志
+scripts/                 # 可执行脚本
+├── base_template.sh     # T006 基础模板与错误处理
+├── common.sh            # 公共工具函数
+├── bootstrap.sh         # User Story 1 主引导脚本
+├── distro_detect.sh     # 系统检测 (T016)
+├── mirror_probe.sh      # 镜像源探测 (T021)
+├── switch_mirrors.sh    # 源切换 (T022)
+├── python_env.sh        # Python/Conda 环境管理（部分满足 T028/T031）
+├── cpp_toolchain.sh     # C/C++ 工具链管理基础实现
+├── package_manager.sh   # 包管理抽象层 (T012)
+├── backup_manager.sh    # 备份框架 (T011)
+├── logging.sh           # 结构化日志 (T009)
+└── ...                  # 其他支撑脚本（gpg_verify.sh、error_handler.sh等）
+
+configs/                 # 配置与备份
+├── default-config.json  # 引导默认配置 (覆盖原计划的 templates/default-config.json)
+└── backup/              # 运行期备份目录
+
+docs/                    # 文档与速查
+├── constitution.md
+├── mvp-demo.md          # User Story 1 演示文档
+└── architecture-analysis.md 等
+
+logs/                    # 运行日志
+└── （执行时生成）
+
+tests/
+├── distro_detect.bats          # T013
+├── bootstrap_integration.bats  # T014
+├── python_env_test.sh          # Python 环境脚本测试
+├── cpp_toolchain_test.sh       # C/C++ 工具链测试
+└── ...
+
+ProjectSentinel/         # 预留的目录骨架（当前为空，后续可迁移产物）
+├── scripts/ (empty)
+├── configs/ (empty)
+└── ...
 ```
 
 **结构决策**: 基于Project Sentinel项目的现有结构，这是一个运维自动化脚本项目，主要使用Shell脚本实现跨发行版兼容的开发环境配置工具。

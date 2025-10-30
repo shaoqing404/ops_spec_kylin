@@ -34,7 +34,7 @@ cd project-sentinel
 sudo ./scripts/bootstrap.sh
 
 # 或使用专家模式
-sudo ./scripts/bootstrap.sh --unlock-expert
+sudo ./scripts/bootstrap.sh --expert
 ```
 
 ## 核心命令
@@ -58,30 +58,34 @@ sudo ./scripts/bootstrap.sh --unlock-expert
 
 ```bash
 # 测试镜像源可用性
-./scripts/mirror_probe.sh --distro deepin
+./scripts/mirror_probe.sh --distribution deepin --test-all
 
 # 切换到TUNA镜像
-./scripts/switch_mirrors.sh --profile tuna --backup
+sudo ./scripts/switch_mirrors.sh --mirror tuna --distribution auto
 
-# 恢复默认源
-./scripts/restore_sources.sh
+# 恢复默认源（功能开发中，参考 T023/T025）
+# 当前可从 configs/backup/ 手动恢复Apt/Yum配置
 ```
 
 ### 3. Python环境配置
 
 ```bash
-# 安装Miniconda并配置国内镜像
-./scripts/setup_conda.sh --mirror tuna
+# 初始化Python环境管理组件
+./scripts/python_env.sh --init
 
-# 检查安装状态
-./scripts/setup_conda.sh --check
+# 创建虚拟环境并安装基础依赖
+./scripts/python_env.sh --create-venv dev
+
+# 生成通用开发环境模板
+./scripts/python_env.sh --template general-development ./configs/python/general-dev.json
 ```
 
 ### 4. C/C++工具链安装
 
 ```bash
-# 安装完整的C/C++开发工具链
-./scripts/toolchain_install.sh --lang cpp --yes
+# 初始化工具链管理器并安装常用工具
+./scripts/cpp_toolchain.sh --init
+sudo ./scripts/cpp_toolchain.sh --manage install-tools
 
 # 验证编译器安装
 gcc --version
@@ -92,11 +96,11 @@ make --version
 ### 5. 开发工具安装
 
 ```bash
-# 安装监控工具
-./scripts/monitoring.sh --with top,htop,ps
+# 初始化监控与安全工具管理器
+./scripts/monitoring_security.sh --init
 
-# 安装安全工具
-./scripts/clamav_setup.sh --action install
+# 安装推荐的监控与安全工具
+sudo ./scripts/monitoring_security.sh --install-tools
 ```
 
 ## 配置文件使用
@@ -136,12 +140,10 @@ sudo ./scripts/bootstrap.sh --config custom-config.json
 ### 解锁专家模式
 
 ```bash
-# 通过密码解锁
-sudo ./scripts/bootstrap.sh --unlock-expert
+# 直接启用专家模式
+sudo ./scripts/bootstrap.sh --expert
 
-# 或设置环境变量
-export FORCE_EXPERT_MODE=1
-sudo ./scripts/bootstrap.sh
+# 亦可在配置文件中设置 "mode": "expert"（待T048实现安全校验）
 ```
 
 ### 专家模式功能
