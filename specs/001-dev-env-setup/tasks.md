@@ -78,9 +78,10 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 - [x] T009 创建结构化日志记录系统
 - [x] T010 实现GPG签名验证框架
 - [x] T011 创建备份和恢复核心功能
-- [x] T012 实现包管理器抽象层（apt/dnf/zypper）
+- [x] T012 实现包管理器抽象层（apt/dnf/zypper），**必须在被source时保持无副作用**（spec.md:312约束：不解析外部参数，不立即执行包管理动作，只暴露函数）
 - [ ] T012a [P] 实现配置导入导出功能 scripts/config_import_export.sh (对应FR-015)
 - [ ] T012b [P] 创建错误恢复指导文档生成器 scripts/error_recovery_guide.sh (对应FR-016)
+- [ ] T012c [P] 实现CLI参数解析框架 scripts/cli_parser.sh (对应FR-012，支持--help/--dry-run/--verbose等通用选项)
 
 **检查点**: 基础设施准备就绪 - 可以开始并行实现用户故事
 
