@@ -95,6 +95,8 @@
 - Phase 7 · User Story 5 — Completed ✅
 - Phase 8 · Polish & Cross-Cutting — Completed ✅
 - Phase 9 · 核心补全 — Completed ✅
+- Phase 10 · 质量门禁 — Completed ✅
+- Phase 11 · 宪法合规性增强 — Completed ✅
 
 ---
 

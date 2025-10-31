@@ -269,14 +269,14 @@ AI:   读取Phase 2+3全部任务 → 按顺序生成10+个脚本 → 执行完�
 
 ### 幂等性与回滚保障
 
-- [ ] T069 实现状态检测和避免重复执行的通用函数库
-- [ ] T070 增强备份和回滚功能的自动化可靠性验证
+- [x] T069 实现状态检测和避免重复执行的通用函数库 `scripts/state_tracker.sh`
+- [x] T070 增强备份和回滚功能的自动化可靠性验证 `scripts/backup_verifier.sh`
 
 ### 安全性与审计
 
-- [ ] T071 创建 GPG 验证自动引导流程（首次运行时设置）
-- [ ] T072 实现危险操作二次确认框架 scripts/safety_confirm.sh
-- [ ] T073 创建安全审计日志记录机制 logs/audit.log
+- [x] T071 创建 GPG 验证自动引导流程（首次运行时设置）`scripts/gpg_setup.sh` + `bootstrap.sh`
+- [x] T072 实现危险操作二次确认框架 `scripts/safety_confirm.sh`
+- [x] T073 创建安全审计日志记录机制 `logs/audit.log`
 
 ---
 

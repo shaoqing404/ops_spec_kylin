@@ -49,6 +49,16 @@ source "${SCRIPT_DIR}/package_manager.sh" || {
     echo "错误：无法加载包管理器抽象层 ${SCRIPT_DIR}/package_manager.sh"
     exit 1
 }
+# shellcheck disable=SC1091
+if [[ -f "${SCRIPT_DIR}/state_tracker.sh" ]]; then
+    source "${SCRIPT_DIR}/state_tracker.sh" || log_warn "无法加载状态追踪库"
+fi
+
+if ! declare -f state_tracker_init >/dev/null 2>&1; then
+    state_tracker_init() { return 0; }
+    state_tracker_is_completed() { return 1; }
+    state_tracker_mark_completed() { return 0; }
+fi
 
 # === 全局变量 ===
 declare -g execution_start_time
@@ -178,6 +188,45 @@ detect_offline_mode() {
     else
         log_warn "无法检测网络状态，启用离线模式"
         offline_mode=true
+    fi
+}
+
+# 初始化状态追踪
+ensure_state_tracker_ready() {
+    if declare -f state_tracker_init >/dev/null 2>&1; then
+        if ! state_tracker_init; then
+            log_warn "无法初始化状态追踪文件，将继续不使用状态追踪"
+        fi
+    fi
+}
+
+# 确保GPG环境完成初始化
+ensure_gpg_initialized() {
+    local step_id="gpg_initialized"
+
+    if [[ "$dry_run_mode" == "true" ]]; then
+        log_info "干运行模式：跳过 GPG 初始化检查"
+        return 0
+    fi
+
+    if declare -f state_tracker_is_completed >/dev/null 2>&1; then
+        if state_tracker_is_completed "$step_id"; then
+            log_info "GPG 已初始化，跳过重复执行"
+            return 0
+        fi
+    fi
+
+    if [[ ! -x "${SCRIPT_DIR}/gpg_setup.sh" ]]; then
+        log_warn "未找到 gpg_setup.sh，跳过自动初始化"
+        return 0
+    fi
+
+    log_info "执行 GPG 自动初始化..."
+    if "${SCRIPT_DIR}/gpg_setup.sh" --yes >/dev/null 2>&1; then
+        log_info "GPG 初始化完成"
+        state_tracker_mark_completed "$step_id" "GPG setup completed" || true
+    else
+        log_warn "GPG 初始化脚本执行失败，请手动运行 scripts/gpg_setup.sh"
     fi
 }
 
@@ -713,6 +762,8 @@ main() {
 
     # 初始化
     init_execution
+    ensure_state_tracker_ready
+    ensure_gpg_initialized
 
     # 显示启动信息
     log_info "========================================"
@@ -792,6 +843,10 @@ main() {
     log_info "详细报告: ${report_file}"
     log_info "执行日志: ${execution_log_file}"
     log_info "========================================"
+
+    if [[ $execution_result_code -eq 0 ]]; then
+        state_tracker_mark_completed "bootstrap_completed" "Bootstrap workflow finished" || true
+    fi
 
     # 返回最终状态
     return $execution_result_code
