@@ -100,7 +100,22 @@
 
 ## 使用前提
 - 在 **项目根目录** 启动 Claude Code（或其他支持 speckit 的代理）。
+- **自动加载**：`.claude/prompt.md` 会在启动时自动加载，识别项目并问候用户。
 - 直接使用下文列出的 **/speckit.*** 与 **/ops.*** 指令即可工作。
+
+## 启动流程
+
+### 第一次使用
+1. 用户启动 Claude Code
+2. 自动读取 `.claude/prompt.md`，识别这是 Project Sentinel
+3. AI 检测到未初始化，主动引导用户运行 `/ops.init`
+4. 初始化完成后显示精美的欢迎信息
+
+### 第二次及以后
+1. 用户启动 Claude Code
+2. 自动读取 `.claude/prompt.md`，识别项目已初始化
+3. AI 简短问候："Project Sentinel 已就绪"
+4. 用户可运行 `/sentinel` 查看状态或直接使用命令
 
 ---
 
@@ -233,7 +248,15 @@ T8 镜像健康探测（scripts/mirror_probe.sh; logs/mirror_probe.log）
 ---
 
 ## 5. 项目自定义指令（/ops.*）
-> 下列为本项目“操作接口”。Claude Code 通过这些指令产出脚本与文档。
+> 下列为本项目"操作接口"。Claude Code 通过这些指令产出脚本与文档。
+
+### /sentinel (新增)
+```
+/sentinel [--status|--guide|--health]
+目标：显示项目状态仪表盘、快速命令指南和系统健康检查。
+产物：格式化的终端输出，包含项目状态、系统信息、命令速查等。
+使用场景：第二次启动时快速了解项目状态，或随时查看可用命令。
+```
 
 ### /ops.init
 ```

@@ -55,7 +55,7 @@
             <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between items-center h-16">
                     <div class="flex-shrink-0">
-                        <a href="readme.html" class="text-2xl font-bold text-white">
+                        <a href="index.html" class="text-2xl font-bold text-white">
                             项目"哨兵" <span class="text-indigo-400">Sentinel</span>
                         </a>
                     </div>
@@ -63,9 +63,9 @@
                         <a href="#quickstart" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">快速开始</a>
                         <a href="#commands" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">命令参考</a>
                         <a href="#examples" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">实战案例</a>
+                        <a href="#extend" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">功能扩展</a>
                         <a href="#troubleshooting" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">故障排查</a>
-                        <a href="#status" class="text-slate-300 hover:text-white px-1 font-medium transition-colors">项目状态</a>
-                        <a href="readme.html" class="text-indigo-400 hover:text-indigo-300 px-1 font-medium transition-colors">← 返回主页</a>
+                        <a href="index.html" class="text-indigo-400 hover:text-indigo-300 px-1 font-medium transition-colors">← 返回主页</a>
                     </div>
                 </div>
             </nav>
@@ -642,7 +642,298 @@ pip --version</code></pre>
                 </div>
             </section>
 
-            <!-- 4. 故障排查 -->
+            <!-- 4. 功能扩展 -->
+            <section id="extend" class="py-20 bg-slate-800/30 border-t border-slate-700">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl font-bold text-white mb-8">🔧 如何定制你的哨兵：功能扩展指南</h2>
+                    <p class="text-slate-300 mb-8 text-lg">基于 Project Sentinel 框架扩展新功能，打造属于自己的运维助手</p>
+
+                    <!-- 前置准备 -->
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 mb-8">
+                        <h3 class="text-2xl font-semibold text-white mb-4">📋 前置准备：配置 Kat-coder API</h3>
+                        <p class="text-slate-300 mb-4">Project Sentinel 由 <a href="https://huggingface.co/Kwaipilot/KAT-Dev-72B-Exp" class="text-indigo-400 underline" target="_blank">Kat-coder</a> 驱动，这是一个强大的 32B 代码生成模型。</p>
+
+                        <div class="space-y-6">
+                            <!-- 步骤1 -->
+                            <div class="border-l-4 border-indigo-500 pl-6">
+                                <h4 class="text-lg font-semibold text-white mb-2">步骤 1: 申请 Kat-coder API</h4>
+                                <p class="text-slate-300">访问 <a href="https://www.streamlake.com/document/WANQING/me6ymdjrqv8lp4iq0o9" class="text-indigo-400 underline" target="_blank">快手流云平台</a> 申请 API 密钥</p>
+                            </div>
+
+                            <!-- 步骤2 -->
+                            <div class="border-l-4 border-indigo-500 pl-6">
+                                <h4 class="text-lg font-semibold text-white mb-2">步骤 2: 配置 Claude Code 环境变量</h4>
+                                <div class="code-block relative">
+                                    <pre class="bg-slate-900 p-4 rounded-lg overflow-x-auto"><code class="text-sm text-slate-300"># 方式1: 通过环境变量（推荐）
+export ANTHROPIC_API_KEY="your-kat-coder-api-key"
+
+# 方式2: 通过 Claude Code 配置
+claude config set api_key your-kat-coder-api-key</code></pre>
+                                    <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                </div>
+                            </div>
+
+                            <!-- 步骤3 -->
+                            <div class="border-l-4 border-indigo-500 pl-6">
+                                <h4 class="text-lg font-semibold text-white mb-2">步骤 3: 验证配置</h4>
+                                <div class="code-block relative">
+                                    <pre class="bg-slate-900 p-4 rounded-lg overflow-x-auto"><code class="text-sm text-slate-300">cd ops_spec_kylin
+claude</code></pre>
+                                    <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                </div>
+                                <p class="mt-2 text-green-400 text-sm">✓ 如果看到 "🛡️ Project Sentinel 已就绪"，说明配置成功！</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- spec-kit 工作流 -->
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 mb-8">
+                        <h3 class="text-2xl font-semibold text-white mb-4">🔄 spec-kit 完整工作流：从需求到实现</h3>
+                        <p class="text-slate-300 mb-6">Project Sentinel 基于 <a href="https://github.com/github/spec-kit" class="text-indigo-400 underline" target="_blank">spec-kit</a> 框架，采用<strong>规范驱动开发 (Specification-Driven Development)</strong> 理念。</p>
+
+                        <!-- 流程步骤 -->
+                        <div class="space-y-6">
+                            <!-- 步骤 0 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 0: 告知 AI 准备扩展新功能
+                                </summary>
+                                <div class="mt-4">
+                                    <p class="text-slate-300 mb-3">用自然语言告诉 AI：</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">"我准备为 Project Sentinel 扩展一个新功能，请先阅读 AI-GUIDE.md 文件"</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <p class="mt-2 text-slate-400 text-sm">AI 会自动了解项目架构、安全原则和开发规范</p>
+                                </div>
+                            </details>
+
+                            <!-- 步骤 1 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 1: <code class="text-indigo-400">/speckit.specify</code> — 描述需求与边界
+                                </summary>
+                                <div class="mt-4 space-y-3">
+                                    <p class="text-slate-300">用自然语言描述你想要的功能，只说<strong>做什么</strong>，不说<strong>怎么做</strong>。</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">/speckit.specify</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <p class="text-slate-400 text-sm"><strong>示例：</strong>添加磁盘清理功能</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded overflow-x-auto"><code class="text-sm text-slate-300">## 功能目标
+为 Project Sentinel 添加磁盘清理功能，帮助用户安全清理系统垃圾文件。
+
+## 核心需求
+- 检测并显示可清理的文件（包管理器缓存、临时文件、日志文件）
+- 支持 --dry-run 模式预览清理内容
+- 清理前必须用户确认，防止误删
+- 支持 apt/dnf/zypper 等不同包管理器</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <div class="p-3 bg-blue-900/20 border border-blue-700 rounded mt-2">
+                                        <p class="text-blue-300 text-sm">💡 <strong>新手提示：</strong>不确定技术边界？在这步简单描述需求，后续让 AI 帮你完善</p>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- 步骤 2 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 2: <code class="text-indigo-400">/speckit.plan</code> — 构建技术路线与适配矩阵
+                                </summary>
+                                <div class="mt-4 space-y-3">
+                                    <p class="text-slate-300">让 AI 设计技术实现方案和跨系统适配策略。</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">/speckit.plan</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <p class="text-slate-400 text-sm"><strong>如果你是技术新手</strong>，可以这样引导 AI：</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">"我不太确定技术实现细节，请根据我的需求帮我设计技术路线和适配方案"</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <p class="text-slate-300 mt-3">AI 会生成适配矩阵和关键脚本清单</p>
+                                </div>
+                            </details>
+
+                            <!-- 步骤 3 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 3: <code class="text-indigo-400">/speckit.tasks</code> — 任务拆解 + 验收标准
+                                </summary>
+                                <div class="mt-4 space-y-3">
+                                    <p class="text-slate-300">将计划拆解成具体的可执行任务。</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">/speckit.tasks</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <p class="text-slate-300 mt-3">AI 会生成 tasks.md，包含：</p>
+                                    <ul class="list-disc list-inside text-slate-300 space-y-1 ml-4">
+                                        <li>任务列表（T1, T2, T3...）</li>
+                                        <li>产物路径（scripts/*.sh）</li>
+                                        <li>验收标准</li>
+                                        <li>回滚策略</li>
+                                    </ul>
+                                </div>
+                            </details>
+
+                            <!-- 步骤 4 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 4: <code class="text-indigo-400">/speckit.analyze</code> — 保持概述文件统一
+                                </summary>
+                                <div class="mt-4 space-y-3">
+                                    <p class="text-slate-300">确保 spec.md、plan.md、tasks.md 三份文件内容一致，没有冲突。</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">/speckit.analyze</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+                                    <div class="p-3 bg-yellow-900/20 border border-yellow-700 rounded mt-2">
+                                        <p class="text-yellow-300 text-sm">⚠️ <strong>重要：</strong>如果发现问题，可能需要多次运行并根据建议修改文档，直到检查全部通过</p>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- 步骤 5 -->
+                            <details class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <summary class="text-lg font-semibold text-white cursor-pointer">
+                                    步骤 5: <code class="text-indigo-400">/speckit.implement</code> — 执行实现 🚀
+                                </summary>
+                                <div class="mt-4 space-y-3">
+                                    <p class="text-slate-300">一切准备就绪后，让 AI 自动生成代码和文档。</p>
+                                    <div class="code-block relative">
+                                        <pre class="bg-slate-800 p-3 rounded"><code class="text-sm text-slate-300">/speckit.implement</code></pre>
+                                        <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                                    </div>
+
+                                    <div class="p-4 bg-gradient-to-r from-purple-900/30 to-indigo-900/30 border border-purple-700 rounded-lg mt-4">
+                                        <h5 class="text-white font-semibold mb-2">⚡ Kat-coder 的强大之处</h5>
+                                        <p class="text-purple-200 mb-3">在实现阶段，你甚至不需要手动执行命令！只需：</p>
+                                        <ol class="list-decimal list-inside text-purple-200 space-y-2">
+                                            <li><strong>按下 <code class="bg-slate-800 px-2 py-1 rounded">Shift + Tab</code></strong> 启用 Claude Code 的自动运行模式</li>
+                                            <li>AI 会自动按照 tasks.md 中的任务顺序依次生成代码、运行测试、更新文档</li>
+                                            <li>整个过程完全自动化，你只需观察进度和结果</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- 快速示例 -->
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 mb-8">
+                        <h3 class="text-2xl font-semibold text-white mb-4">⚡ 示例：15 分钟添加"系统备份"功能</h3>
+                        <div class="code-block relative">
+                            <pre class="bg-slate-900 p-4 rounded-lg overflow-x-auto"><code class="text-sm text-slate-300"># 1. 告知 AI
+"准备扩展系统备份功能，请阅读 AI-GUIDE.md"
+
+# 2. 描述需求
+/speckit.specify
+# 输入：支持备份 /etc 和用户指定目录，压缩为 tar.gz，存储到 configs/backup/
+
+# 3. 设计方案
+/speckit.plan
+# AI 自动生成：备份策略、压缩算法、存储路径规划
+
+# 4. 拆解任务
+/speckit.tasks
+# AI 生成：T1 备份脚本、T2 恢复脚本、T3 定时任务配置
+
+# 5. 一致性检查
+/speckit.analyze
+# 修复发现的问题（如有）
+
+# 6. 自动实现
+/speckit.implement
+# 按 Shift+Tab，坐等完成 ☕</code></pre>
+                            <button class="copy-btn bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm" onclick="copyCode(this)">复制</button>
+                        </div>
+                    </div>
+
+                    <!-- 常见问题 -->
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 mb-8">
+                        <h3 class="text-2xl font-semibold text-white mb-4">❓ 常见问题</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-indigo-400 font-semibold mb-2">Q: 我没有编程经验，能用这个框架吗？</h4>
+                                <p class="text-slate-300">A: 完全可以！只需用自然语言描述需求，AI 会处理所有技术细节。</p>
+                            </div>
+                            <div>
+                                <h4 class="text-indigo-400 font-semibold mb-2">Q: 如果 AI 生成的代码有问题怎么办？</h4>
+                                <p class="text-slate-300">A: 框架内置质量门禁（shellcheck、bats 测试），有问题会自动拦截并提示修复。</p>
+                            </div>
+                            <div>
+                                <h4 class="text-indigo-400 font-semibold mb-2">Q: 可以扩展非运维功能吗（如写 Python 小工具）？</h4>
+                                <p class="text-slate-300">A: 可以！框架支持生成 C/Python/Shell 等多种语言的工具，只需在 spec 中说明即可。</p>
+                            </div>
+                            <div>
+                                <h4 class="text-indigo-400 font-semibold mb-2">Q: /speckit.analyze 报错怎么办？</h4>
+                                <p class="text-slate-300">A: 按照 AI 的建议修改 spec.md 或 plan.md，然后重新运行直到通过。这个步骤很重要，确保需求、设计、任务三者一致。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 实战技巧 -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                            <h3 class="text-xl font-semibold text-white mb-4">💡 新手友好提示</h3>
+                            <ul class="space-y-3 text-slate-300">
+                                <li class="flex items-start">
+                                    <span class="text-indigo-400 mr-2">▸</span>
+                                    <div>
+                                        <strong>不确定技术方案？</strong><br>
+                                        在 /speckit.plan 阶段直接问 AI
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-indigo-400 mr-2">▸</span>
+                                    <div>
+                                        <strong>不知道如何拆解任务？</strong><br>
+                                        在 /speckit.tasks 阶段让 AI 主导
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-indigo-400 mr-2">▸</span>
+                                    <div>
+                                        <strong>担心代码质量？</strong><br>
+                                        信任框架的安全机制和质量门禁
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                            <h3 class="text-xl font-semibold text-white mb-4">⚡ 高效扩展秘诀</h3>
+                            <ul class="space-y-3 text-slate-300">
+                                <li class="flex items-start">
+                                    <span class="text-green-400 mr-2">✓</span>
+                                    <div>
+                                        <strong>批量扩展：</strong><br>
+                                        可以在一个 spec.md 中描述多个相关功能
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-400 mr-2">✓</span>
+                                    <div>
+                                        <strong>迭代优化：</strong><br>
+                                        功能上线后，再次运行 /speckit.specify 描述改进需求
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-400 mr-2">✓</span>
+                                    <div>
+                                        <strong>复用模板：</strong><br>
+                                        参考 .specify/templates/ 中的模板文件
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. 故障排查 -->
             <section id="troubleshooting" class="py-20 bg-slate-800/30 border-t border-slate-700">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 class="text-3xl font-bold text-white mb-8">🔧 故障排查</h2>
@@ -713,7 +1004,7 @@ exec bash</pre>
                 </div>
             </section>
 
-            <!-- 5. 项目状态 -->
+            <!-- 6. 项目状态 -->
             <section id="status" class="py-20 border-t border-slate-700">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 class="text-3xl font-bold text-white mb-8">📊 项目状态</h2>
@@ -793,7 +1084,7 @@ exec bash</pre>
                         <span class="text-slate-500">|</span>
                         <a href="mailto:zhengchi.cntv@gmail.com" class="text-slate-400 hover:text-indigo-400 transition-colors">联络方式</a>
                         <span class="text-slate-500">|</span>
-                        <a href="readme.html" class="text-slate-400 hover:text-indigo-400 transition-colors">返回主页</a>
+                        <a href="index.html" class="text-slate-400 hover:text-indigo-400 transition-colors">返回主页</a>
                     </div>
                     <p class="text-slate-500 text-xs mt-3">Licensed under BSD-2-Clause | Kat-coder AI挑战赛作品</p>
                 </div>
